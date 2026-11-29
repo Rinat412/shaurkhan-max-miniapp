@@ -1,0 +1,19 @@
+{
+  "name": "shaurkhan-max-miniapp",
+  "version": "1.0.0",
+  "description": "Готовый пакет Mini App + Бот в мессенджере MAX + КП для сети халяль-бистро ШАУРХАН (shaurkhan.ru)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "max-messenger",
+    "mini-app",
+    "maxyapp",
+    "shaurkhan",
+    "iiko",
+    "sbp"
+  ],
+  "license": "MIT"
+}
