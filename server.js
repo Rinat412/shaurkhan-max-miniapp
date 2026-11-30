@@ -1,23 +1,110 @@
 /**
- * Сервер Mini App + Webhook Чат-бота MAX для сети «ШАУРХАН» (shaurkhan.ru)
- * Запускается без внешних зависимостей: `node server.js`
+ * Мультитенантный сервер-песочница MAX Mini App (для 100+ клиентских демо на одном боте MAX)
+ * Работает на Timeweb VPS (https://demo.72.56.12.253.sslip.io) и синхронизирован с GitHub Pages.
  *
- * Функции:
- * 1. Раздаёт витрину Mini App (`index.html`), MAX Bridge SDK (`max-bridge.js`) и КП (`proposal.html`)
- * 2. Принимает заказы из Mini App по `POST /api/orders`
- * 3. Имитирует/отправляет заказ в кассовую систему iikoCloud API и пуш-уведомление в MAX Bot API
- * 4. Отдаёт актуальное меню и список заказов по `GET /api/orders`
+ * Как работает:
+ * 1. Слушает события бота MAX (@id023601751835_bot) по Long Polling.
+ * 2. Если директор клиента переходит по ссылке `https://max.ru/id023601751835_bot?start=bashgid`
+ *    или пишет в чат `/bashgid`, `/shaurkhan` (или любой другой код из 100 клиентов),
+ *    сервер запоминает связку `user_id -> client_slug` (и последний глобальный активный проект).
+ * 3. Бот отправляет чистое приветственное сообщение этого клиента (без лишних ссылок).
+ * 4. Когда клиент нажимает синюю кнопку `[ 吅 Открыть ]` внизу бота, открывается Mini App именно этого клиента!
  */
 
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 
-const PORT = process.env.PORT || 3000;
-const MAX_BOT_TOKEN = process.env.MAX_BOT_TOKEN || '';
-const IIKO_API_LOGIN = process.env.IIKO_API_LOGIN || '';
+const PORT = process.env.PORT || 8095;
+const MAX_BOT_TOKEN =
+  process.env.MAX_BOT_TOKEN ||
+  'f9LHodD0cOII6o7WGtxoByjomN4RKQgQ9s7HctJr_ukZ6Wp6h3XMloNMp3IXSDCfg4NkgGUDW8t9FZWUlds-';
 
+const API_HOST = 'platform-api.max.ru';
+const SESSIONS_FILE = path.join(__dirname, 'sessions.json');
+
+// Реестр демо-клиентов (легко пополняется до 100+ клиентов)
+const CLIENTS_REGISTRY = {
+  bashgid: {
+    slug: 'bashgid',
+    name: 'Туроператор «БАШГИД» (bashgid.com)',
+    welcomeText:
+      '🏔 Добро пожаловать в «БАШГИД» — туры и экскурсии по Башкирии!\n\n' +
+      'Нажмите кнопку ниже, чтобы открыть расписание туров и забронировать место:',
+    appPath: '/bashgid/index.html',
+    proposalPath: '/bashgid/proposal.html'
+  },
+  shaurkhan: {
+    slug: 'shaurkhan',
+    name: 'Сеть халяль-бистро «ШАУРХАН» (shaurkhan.ru)',
+    welcomeText:
+      '🌯 Салям! Добро пожаловать в «ШаурХан» — доставка и предзаказ без очереди!\n\n' +
+      '🎁 Вам начислено 350 приветственных бонусов.\n' +
+      'Нажмите синюю кнопку «Открыть» ниже, чтобы открыть меню и заказать:',
+    appPath: '/shaurkhan.html',
+    proposalPath: '/proposal.html'
+  }
+};
+
+function loadSessions() {
+  try {
+    if (fs.existsSync(SESSIONS_FILE)) {
+      return JSON.parse(fs.readFileSync(SESSIONS_FILE, 'utf8'));
+    }
+  } catch (_) {}
+  return {
+    defaultClient: 'bashgid',
+    users: {},
+    ips: {}
+  };
+}
+
+function saveSessions(state) {
+  try {
+    fs.writeFileSync(SESSIONS_FILE, JSON.stringify(state, null, 2), 'utf8');
+  } catch (e) {
+    console.warn('[Sandbox] Save sessions warning:', e.message);
+  }
+}
+
+const SESSION_STATE = loadSessions();
 const ORDERS_LOG = [];
+
+function getAvailableClients() {
+  const result = { ...CLIENTS_REGISTRY };
+  // Автоматически подхватываем любые новые папки клиентов в директории
+  try {
+    const entries = fs.readdirSync(__dirname, { withFileTypes: true });
+    for (const entry of entries) {
+      if (entry.isDirectory() && !entry.name.startsWith('.') && !result[entry.name]) {
+        const idxFile = path.join(__dirname, entry.name, 'index.html');
+        if (fs.existsSync(idxFile)) {
+          result[entry.name] = {
+            slug: entry.name,
+            name: `Демо-проект «${entry.name.toUpperCase()}»`,
+            welcomeText:
+              `🚀 Добро пожаловать в демо-сервис «${entry.name.toUpperCase()}» в мессенджере MAX!\n\n` +
+              `Нажмите кнопку ниже, чтобы открыть Mini App:`,
+            appPath: `/${entry.name}/index.html`,
+            proposalPath: `/${entry.name}/proposal.html`
+          };
+        }
+      }
+    }
+  } catch (_) {}
+  return result;
+}
+
+function detectClientFromText(rawText) {
+  const t = (rawText || '').trim().toLowerCase().replace(/^\//, '');
+  if (!t) return null;
+  const clients = getAvailableClients();
+  if (clients[t]) return t;
+  if (t.includes('шаурхан') || t.includes('shaur')) return 'shaurkhan';
+  if (t.includes('башгид') || t.includes('bashgid')) return 'bashgid';
+  return null;
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -27,21 +114,24 @@ const MIME_TYPES = {
   '.md': 'text/markdown; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml'
 };
 
 function sendJson(res, status, payload) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': '*'
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type'
   });
   res.end(JSON.stringify(payload, null, 2));
 }
 
+// HTTP Сервер песочницы
 const server = http.createServer((req, res) => {
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
 
-  // CORS Preflight
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
@@ -51,106 +141,127 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
 
-  // API: Приём заказа из MAX Mini App
-  if (req.method === 'POST' && urlObj.pathname === '/api/orders') {
-    let body = '';
-    req.on('data', chunk => {
-      body += chunk.toString();
+  // API: Получить активного клиента для конкретного user_id из MAX WebApp
+  if (req.method === 'GET' && urlObj.pathname === '/api/active-client') {
+    const userId = urlObj.searchParams.get('user_id') || '';
+    const clientSlug =
+      (userId && SESSION_STATE.users[userId]) ||
+      SESSION_STATE.defaultClient ||
+      'bashgid';
+    const clients = getAvailableClients();
+    return sendJson(res, 200, {
+      ok: true,
+      userId: userId || null,
+      client: clientSlug,
+      info: clients[clientSlug] || clients.bashgid,
+      availableClients: Object.keys(clients)
     });
+  }
+
+  // API: Переключить клиента программно (или через панель управления песочницей)
+  if (req.method === 'POST' && urlObj.pathname === '/api/switch-client') {
+    let body = '';
+    req.on('data', chunk => (body += chunk.toString()));
     req.on('end', () => {
       try {
         const data = JSON.parse(body || '{}');
-        const orderId = 'SH-' + Math.floor(100 + Math.random() * 900);
+        const slug = detectClientFromText(data.client) || 'bashgid';
+        SESSION_STATE.defaultClient = slug;
+        if (data.userId) {
+          SESSION_STATE.users[String(data.userId)] = slug;
+        }
+        saveSessions(SESSION_STATE);
+        return sendJson(res, 200, { ok: true, activeClient: slug });
+      } catch (e) {
+        return sendJson(res, 400, { ok: false, error: e.message });
+      }
+    });
+    return;
+  }
+
+  // API: Приём заказов/броней из любого демо Mini App
+  if (req.method === 'POST' && urlObj.pathname === '/api/orders') {
+    let body = '';
+    req.on('data', chunk => (body += chunk.toString()));
+    req.on('end', () => {
+      try {
+        const data = JSON.parse(body || '{}');
+        const prefix = data.client === 'bashgid' ? 'BG-' : 'SH-';
+        const orderId = prefix + Math.floor(100 + Math.random() * 900);
         const record = {
           orderId,
-          status: 'ACCEPTED_IN_IIKO',
-          cashbackEarned: 25,
           receivedAt: new Date().toISOString(),
           ...data
         };
         ORDERS_LOG.unshift(record);
-        console.log(`[ШАУРХАН MAX Mini App] Новый заказ ${orderId}:`, JSON.stringify(record.order));
-
-        return sendJson(res, 200, {
-          ok: true,
-          orderId,
-          iikoStatus: 'ACCEPTED_IN_IIKO',
-          botNotificationSent: Boolean(MAX_BOT_TOKEN),
-          cashbackEarned: 25
-        });
+        return sendJson(res, 200, { ok: true, orderId });
       } catch (err) {
-        return sendJson(res, 400, { ok: false, error: 'Invalid JSON payload' });
+        return sendJson(res, 400, { ok: false, error: 'Invalid JSON' });
       }
     });
     return;
   }
 
-  // API: Список заказов (для проверки / админки)
   if (req.method === 'GET' && urlObj.pathname === '/api/orders') {
     return sendJson(res, 200, {
       ok: true,
       totalOrders: ORDERS_LOG.length,
-      iikoConnected: Boolean(IIKO_API_LOGIN),
       orders: ORDERS_LOG
     });
   }
 
-  // API: Webhook для входящих событий от презентационного бота мессенджера MAX
-  // Позволяет на ОДНОМ боте показывать демо десяткам разных клиентов через параметр ?client=shaurkhan
-  if (req.method === 'POST' && urlObj.pathname === '/api/max-webhook') {
-    let body = '';
-    req.on('data', chunk => (body += chunk.toString()));
-    req.on('end', () => {
-      console.log('[MAX Presentation Bot Webhook] Событие:', body);
-      const baseUrl = process.env.PUBLIC_MINIAPP_URL || `http://localhost:${PORT}`;
-      const isBashgid = body.toLowerCase().includes('bashgid') || urlObj.searchParams.get('client') === 'bashgid';
+  // Панель управления песочницей всех 100 демо-проектов: /sandbox
+  if (req.method === 'GET' && urlObj.pathname === '/sandbox') {
+    const clients = getAvailableClients();
+    const cardsHtml = Object.values(clients)
+      .map(
+        c => `
+        <div style="background:#17212B;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:18px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <span style="font-size:11px;background:rgba(16,185,129,0.18);color:#34D399;padding:3px 8px;border-radius:6px;font-weight:700;">Код: /${c.slug}</span>
+              <h3 style="margin:6px 0 4px;font-size:17px;">${c.name}</h3>
+              <div style="font-size:12px;color:#9CA3AF;">Ссылка для отправки директору в MAX: <code>https://max.ru/id023601751835_bot?start=${c.slug}</code></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="${c.appPath}?mode=mobile" target="_blank" style="background:#059669;color:#fff;text-decoration:none;padding:8px 14px;border-radius:9px;font-size:12.5px;font-weight:700;">📱 Mini App</a>
+              <a href="${c.proposalPath}" target="_blank" style="background:#1F2C3A;color:#fff;text-decoration:none;padding:8px 14px;border-radius:9px;font-size:12.5px;font-weight:700;">📄 КП</a>
+            </div>
+          </div>
+        </div>`
+      )
+      .join('');
 
-      if (isBashgid) {
-        return sendJson(res, 200, {
-          ok: true,
-          reply: {
-            text: '🏔 Демо-стенд туроператора «БАШГИД» (bashgid.com/raspisanie) в мессенджере MAX.\n\nНажмите кнопку ниже, чтобы протестировать витрину из 10 туров, квиз-подборщик и демо-бронирование:',
-            buttons: [
-              {
-                type: 'web_app',
-                text: '🏔 Открыть Mini App «БАШГИД» (10 туров)',
-                url: `${baseUrl}/bashgid/index.html?mode=mobile&client=bashgid`
-              },
-              {
-                type: 'web_app',
-                text: '📄 Открыть КП и калькулятор выручки',
-                url: `${baseUrl}/bashgid/proposal.html`
-              }
-            ]
-          }
-        });
-      }
-
-      return sendJson(res, 200, {
-        ok: true,
-        reply: {
-          text: '🌯 Демо-стенд «ШаурХан» (shaurkhan.ru) в мессенджере MAX.\n\nНажмите кнопку ниже, чтобы протестировать витрину Mini App и оформить пробный заказ (без реальной оплаты):',
-          buttons: [
-            {
-              type: 'web_app',
-              text: '🌯 Открыть Mini App «ШаурХан»',
-              url: `${baseUrl}/index.html?mode=mobile&client=shaurkhan`
-            },
-            {
-              type: 'web_app',
-              text: '📄 Открыть КП и калькулятор окупаемости',
-              url: `${baseUrl}/proposal.html`
-            }
-          ]
-        }
-      });
-    });
-    return;
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return res.end(`<!DOCTYPE html>
+      <html lang="ru">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Песочница MAX Mini App — Управление демо-проектами</title>
+      </head>
+      <body style="font-family:Inter,-apple-system,sans-serif;background:#0E151C;color:#fff;padding:28px;max-width:860px;margin:0 auto;">
+        <h1 style="font-size:24px;margin-bottom:6px;">🚀 Песочница MAX Mini App (@id023601751835_bot)</h1>
+        <p style="color:#9CA3AF;font-size:13.5px;margin-bottom:20px;">
+          Активный проект по умолчанию для кнопки «Открыть»: <strong style="color:#34D399;">${SESSION_STATE.defaultClient.toUpperCase()}</strong>.
+          Вы также можете переключать проект прямо в чате бота командами <code>/bashgid</code> или <code>/shaurkhan</code>.
+        </p>
+        ${cardsHtml}
+      </body>
+      </html>`);
   }
 
-  // Статические файлы (index.html, proposal.html, max-bridge.js, КП_Шаурхан_MAX_MiniApp.md)
-  let filePath = urlObj.pathname === '/' ? '/index.html' : decodeURIComponent(urlObj.pathname);
-  const safePath = path.normalize(filePath).replace(/^(\.\.[/\\])+/, '');
+  // Главная точка входа `/` для синей кнопки «Открыть» в MAX
+  let filePath = urlObj.pathname;
+  if (filePath === '/' || filePath === '/index.html') {
+    const explicitClient = urlObj.searchParams.get('client');
+    const activeSlug = explicitClient || SESSION_STATE.defaultClient || 'bashgid';
+    const clients = getAvailableClients();
+    const targetClient = clients[activeSlug] || clients.bashgid;
+    filePath = targetClient.appPath;
+  }
+
+  const safePath = path.normalize(decodeURIComponent(filePath)).replace(/^(\.\.[/\\])+/, '');
   const absPath = path.join(__dirname, safePath);
 
   fs.stat(absPath, (err, stats) => {
@@ -159,16 +270,146 @@ const server = http.createServer((req, res) => {
       return res.end('404 Not Found');
     }
     const ext = path.extname(absPath).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+    res.writeHead(200, {
+      'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+      'Cache-Control': 'no-cache, no-store, must-revalidate'
+    });
     fs.createReadStream(absPath).pipe(res);
   });
 });
 
+// ================= MAX BOT LONG POLLING =================
+
+function maxApiRequest(method, apiPath, body = null) {
+  return new Promise((resolve, reject) => {
+    const payload = body ? Buffer.from(JSON.stringify(body), 'utf8') : null;
+    const options = {
+      hostname: API_HOST,
+      port: 443,
+      path: apiPath,
+      method,
+      headers: {
+        Authorization: MAX_BOT_TOKEN,
+        Accept: 'application/json',
+        ...(payload
+          ? {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Content-Length': payload.length
+            }
+          : {})
+      }
+    };
+
+    const req = https.request(options, res => {
+      let data = '';
+      res.on('data', chunk => (data += chunk));
+      res.on('end', () => {
+        try {
+          resolve({ status: res.statusCode, data: data ? JSON.parse(data) : {} });
+        } catch (e) {
+          resolve({ status: res.statusCode, raw: data });
+        }
+      });
+    });
+
+    req.on('error', err => reject(err));
+    if (payload) req.write(payload);
+    req.end();
+  });
+}
+
+async function handleBotUpdate(update) {
+  try {
+    const type = update.update_type;
+    let chatId = null;
+    let userId = null;
+    let text = '';
+
+    if (type === 'message_created' && update.message) {
+      chatId = update.message.recipient && update.message.recipient.chat_id;
+      userId = update.message.sender && update.message.sender.user_id;
+      text = (update.message.body && update.message.body.text) || '';
+    } else if (type === 'bot_started') {
+      chatId = update.chat_id;
+      userId = update.user && update.user.user_id;
+      text = update.payload || '';
+    }
+
+    const queryTarget = chatId ? `chat_id=${chatId}` : userId ? `user_id=${userId}` : null;
+    if (!queryTarget) return;
+
+    const clients = getAvailableClients();
+
+    // Команда /list или /sandbox — показать список всех демо в песочнице
+    if (text.trim().toLowerCase() === '/list' || text.trim().toLowerCase() === '/sandbox') {
+      const listStr = Object.values(clients)
+        .map(c => `• /${c.slug} — ${c.name}`)
+        .join('\n');
+      await maxApiRequest('POST', `/messages?${queryTarget}`, {
+        text:
+          `🧪 Песочница MAX Mini App (${Object.keys(clients).length} проектов):\n\n` +
+          `${listStr}\n\n` +
+          `Отправьте команду нужного клиента (например /bashgid или /shaurkhan), и синяя кнопка «Открыть» мгновенно переключится на его Mini App!`
+      });
+      return;
+    }
+
+    // Проверяем, переключил ли пользователь клиента командой (/bashgid, /shaurkhan) или deep-link параметром
+    const requestedSlug = detectClientFromText(text);
+    if (requestedSlug && clients[requestedSlug]) {
+      SESSION_STATE.defaultClient = requestedSlug;
+      if (userId) {
+        SESSION_STATE.users[String(userId)] = requestedSlug;
+      }
+      saveSessions(SESSION_STATE);
+      console.log(`[Sandbox Bot] Пользователь ${userId} активировал демо: ${requestedSlug}`);
+    }
+
+    const activeSlug =
+      (userId && SESSION_STATE.users[String(userId)]) ||
+      SESSION_STATE.defaultClient ||
+      'bashgid';
+    const activeClient = clients[activeSlug] || clients.bashgid;
+
+    // Отправляем чистое приветственное сообщение активного клиента (без лишних ссылок)
+    await maxApiRequest('POST', `/messages?${queryTarget}`, {
+      text: activeClient.welcomeText
+    });
+  } catch (err) {
+    console.error('[Sandbox Bot] Update error:', err.message);
+  }
+}
+
+async function startBotPolling() {
+  const me = await maxApiRequest('GET', '/me');
+  console.log('==============================================================');
+  console.log('🤖 MAX Бот Песочницы активен:', me.data && me.data.name, `(@${me.data && me.data.username})`);
+  console.log('🌐 Домен песочницы: https://demo.72.56.12.253.sslip.io');
+  console.log('📋 Панель всех проектов: https://demo.72.56.12.253.sslip.io/sandbox');
+  console.log('==============================================================');
+
+  let marker = null;
+  while (true) {
+    try {
+      const apiPath = `/updates?timeout=25&types=message_created,bot_started${
+        marker ? `&marker=${marker}` : ''
+      }`;
+      const res = await maxApiRequest('GET', apiPath);
+      if (res.data && Array.isArray(res.data.updates)) {
+        for (const upd of res.data.updates) {
+          await handleBotUpdate(upd);
+        }
+      }
+      if (res.data && res.data.marker) {
+        marker = res.data.marker;
+      }
+    } catch (err) {
+      await new Promise(r => setTimeout(r, 3000));
+    }
+  }
+}
+
 server.listen(PORT, () => {
-  console.log('==============================================================');
-  console.log(`🌯 ШАУРХАН — MAX Mini App & КП запущены!`);
-  console.log(`👉 Демо Mini App + Сценарии: http://localhost:${PORT}/index.html`);
-  console.log(`📄 Интерактивное КП (PDF):   http://localhost:${PORT}/proposal.html`);
-  console.log(`📦 API заказов (JSON):       http://localhost:${PORT}/api/orders`);
-  console.log('==============================================================');
+  console.log(`🚀 Сервер песочницы запущен на порту ${PORT}`);
+  startBotPolling();
 });
