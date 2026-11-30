@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>БАШГИД (bashgid.com) — Демо Mini App для мессенджера MAX</title>
+  <title>БАШГИД • Расписание туров по Башкирии</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -13,9 +13,6 @@
       --brand-green-light: #10B981;
       --brand-green-soft: rgba(16, 185, 129, 0.15);
       --brand-gold: #F59E0B;
-      --max-purple: #6C47FF;
-      --bg-page: #0A0F14;
-      --bg-card: #121A22;
       --bg-app: #0E151C;
       --bg-surface: #17212B;
       --bg-surface-2: #1F2C3A;
@@ -31,300 +28,36 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.14), transparent 40%),
-                  radial-gradient(circle at 85% 20%, rgba(108, 71, 255, 0.14), transparent 45%),
-                  var(--bg-page);
+      background: var(--bg-app);
       color: var(--text-main);
       min-height: 100vh;
+      width: 100%;
       overflow-x: hidden;
     }
 
-    /* TOP DEMO PRESENTATION BAR */
-    .presentation-topbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 12px 24px;
-      background: rgba(10, 15, 20, 0.9);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .topbar-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .max-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #059669, #10B981);
-      font-weight: 700;
-      font-size: 12px;
-      color: #fff;
-    }
-
-    .client-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .client-title span {
-      color: var(--brand-green-light);
-    }
-
-    .scenario-pills {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-surface);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-      flex-wrap: wrap;
-    }
-
-    .scenario-btn {
-      background: transparent;
-      color: var(--text-muted);
-      border: none;
-      padding: 7px 13px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      font-family: inherit;
-    }
-
-    .scenario-btn:hover { color: #fff; }
-    .scenario-btn.active {
-      background: var(--brand-green);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
-    }
-
-    /* MAIN SHOWCASE LAYOUT */
-    .showcase-grid {
-      max-width: 1340px;
+    /* Контейнер чистого Mini App на весь экран (на ПК аккуратно центрируется без рамок) */
+    .app-shell {
+      max-width: 480px;
       margin: 0 auto;
-      padding: 28px 24px 60px;
-      display: grid;
-      grid-template-columns: 340px 410px 1fr;
-      gap: 28px;
-      align-items: start;
-    }
-
-    body.fullscreen-mobile .presentation-col-left,
-    body.fullscreen-mobile .presentation-col-right {
-      display: none;
-    }
-
-    body.fullscreen-mobile .showcase-grid {
-      grid-template-columns: 1fr;
-      justify-items: center;
-      padding-top: 16px;
-    }
-
-    /* LEFT COLUMN: MAX BOT SIMULATOR */
-    .panel-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-    }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .panel-step-tag {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      font-weight: 700;
-      color: var(--brand-green-light);
-      background: var(--brand-green-soft);
-      padding: 4px 9px;
-      border-radius: 6px;
-    }
-
-    .bot-header-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .bot-avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #059669, #10B981);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 18px;
-      color: #fff;
-    }
-
-    .bot-name {
-      font-size: 14px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .bot-status {
-      font-size: 12px;
-      color: var(--brand-green-light);
-    }
-
-    .bot-chat-window {
-      background: #080C10;
-      border-radius: 16px;
-      padding: 14px;
-      height: 450px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .chat-msg {
-      max-width: 90%;
-      padding: 11px 13px;
-      border-radius: 14px;
-      font-size: 12.5px;
-      line-height: 1.45;
-    }
-
-    .chat-msg.bot {
-      background: var(--bg-surface-2);
-      color: var(--text-main);
-      align-self: flex-start;
-      border-bottom-left-radius: 4px;
-    }
-
-    .chat-msg.user {
-      background: linear-gradient(135deg, #059669, #047857);
-      color: #fff;
-      align-self: flex-end;
-      border-bottom-right-radius: 4px;
-    }
-
-    .chat-msg-time {
-      font-size: 10px;
-      color: rgba(255, 255, 255, 0.45);
-      margin-top: 4px;
-      text-align: right;
-    }
-
-    .bot-inline-btns {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .bot-inline-btn {
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #34D399;
-      padding: 8px 10px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.18s;
-      font-family: inherit;
-    }
-
-    .bot-inline-btn:hover {
-      background: var(--brand-green);
-      color: #fff;
-    }
-
-    /* CENTER COLUMN: PHONE FRAME WITH MAX MINI APP */
-    .phone-frame {
-      width: 400px;
-      height: 800px;
+      min-height: 100vh;
       background: var(--bg-app);
-      border-radius: 42px;
-      border: 10px solid #1E2936;
-      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.65),
-                  0 0 0 1px rgba(255, 255, 255, 0.1);
+      padding-bottom: 84px;
       position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
     }
 
-    .max-webview-bar {
-      background: #111921;
-      padding: 10px 16px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border-subtle);
-      z-index: 30;
-    }
-
-    .max-close-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: none;
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .max-webview-title { text-align: center; }
-    .max-webview-title strong { font-size: 13px; display: block; color: #fff; }
-    .max-webview-title span { font-size: 10px; color: var(--brand-green-light); font-weight: 600; }
-
-    .miniapp-scroll {
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding-bottom: 92px;
-      scroll-behavior: smooth;
-    }
-
+    /* HEADER */
     .bashgid-header {
-      padding: 14px 16px 12px;
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.16) 0%, rgba(14, 21, 28, 0) 100%);
+      padding: 16px 16px 12px;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.18) 0%, rgba(14, 21, 28, 0) 100%);
     }
 
     .brand-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .brand-logo-wrap {
@@ -334,18 +67,19 @@
     }
 
     .brand-emblem {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: linear-gradient(135deg, #059669, #10B981);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 21px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
     }
 
     .brand-text h1 {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -353,7 +87,7 @@
     }
 
     .rgo-pill {
-      font-size: 9.5px;
+      font-size: 10px;
       background: rgba(16, 185, 129, 0.16);
       color: #34D399;
       border: 1px solid rgba(16, 185, 129, 0.35);
@@ -363,22 +97,22 @@
     }
 
     .brand-text p {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--text-muted);
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .loyalty-chip {
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(16, 185, 129, 0.18));
       border: 1px solid rgba(245, 158, 11, 0.4);
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 12px;
       text-align: right;
       cursor: pointer;
     }
 
-    .loyalty-chip .pts { font-size: 13px; font-weight: 800; color: var(--brand-gold); display: block; }
-    .loyalty-chip .lbl { font-size: 9.5px; color: var(--text-muted); }
+    .loyalty-chip .pts { font-size: 13.5px; font-weight: 800; color: var(--brand-gold); display: block; }
+    .loyalty-chip .lbl { font-size: 10px; color: var(--text-muted); }
 
     .address-bar {
       display: flex;
@@ -386,20 +120,31 @@
       justify-content: space-between;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      padding: 8px 12px;
-      border-radius: 11px;
-      font-size: 12px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 12.5px;
       cursor: pointer;
     }
 
     .eta-badge {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--brand-green-light);
       font-weight: 700;
       white-space: nowrap;
     }
 
-    /* STORIES */
+    /* БАННЕР ПОДТВЕРЖДЕННОЙ БРОНИ */
+    .tracker-box {
+      background: var(--bg-surface-2);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      border-radius: 14px;
+      padding: 13px;
+      margin: 8px 16px 12px;
+      display: none;
+    }
+    .tracker-box.active { display: block; }
+
+    /* ИСТОРИИ / БЫСТРЫЕ ПОДБОРКИ */
     .stories-row {
       display: flex;
       gap: 10px;
@@ -409,8 +154,8 @@
     .stories-row::-webkit-scrollbar { display: none; }
 
     .story-card {
-      min-width: 150px;
-      height: 82px;
+      min-width: 156px;
+      height: 86px;
       border-radius: 14px;
       padding: 10px 12px;
       display: flex;
@@ -421,45 +166,46 @@
     }
 
     .story-tag {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 800;
       text-transform: uppercase;
       background: rgba(0, 0, 0, 0.35);
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 99px;
       width: fit-content;
     }
 
     .story-title {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       line-height: 1.25;
       color: #fff;
     }
 
-    /* SEARCH & CATEGORIES */
+    /* ПОИСК И КАТЕГОРИИ */
     .search-wrap { padding: 0 16px 10px; }
     .search-input {
       width: 100%;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       color: #fff;
-      padding: 9px 12px;
-      border-radius: 11px;
-      font-size: 12.5px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
       font-family: inherit;
       outline: none;
     }
+    .search-input:focus { border-color: var(--brand-green-light); }
 
     .categories-sticky {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(14, 21, 28, 0.94);
+      background: rgba(14, 21, 28, 0.95);
       backdrop-filter: blur(12px);
-      padding: 8px 16px;
+      padding: 9px 16px;
       display: flex;
-      gap: 7px;
+      gap: 8px;
       overflow-x: auto;
       border-bottom: 1px solid var(--border-subtle);
     }
@@ -469,9 +215,9 @@
       background: var(--bg-surface);
       color: var(--text-muted);
       border: 1px solid var(--border-subtle);
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -484,10 +230,10 @@
       border-color: var(--brand-green);
     }
 
-    /* TOUR CARDS */
-    .catalog-section { padding: 14px 16px 6px; }
+    /* СПИСОК ТУРОВ */
+    .catalog-section { padding: 14px 16px 10px; }
     .section-heading {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 800;
       margin-bottom: 12px;
       display: flex;
@@ -498,26 +244,21 @@
     .products-grid {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .tour-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       cursor: pointer;
-      transition: border-color 0.16s;
-    }
-
-    .tour-card:hover {
-      border-color: rgba(16, 185, 129, 0.5);
     }
 
     .tour-thumb {
-      height: 135px;
+      height: 160px;
       position: relative;
       overflow: hidden;
       background: #1F2C3A;
@@ -531,66 +272,64 @@
 
     .tour-badges {
       position: absolute;
-      top: 8px;
-      left: 8px;
-      right: 8px;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
     .t-badge {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(14, 21, 28, 0.82);
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(14, 21, 28, 0.85);
       color: #fff;
       backdrop-filter: blur(4px);
     }
 
     .t-badge.seats {
-      background: rgba(245, 158, 11, 0.9);
+      background: rgba(245, 158, 11, 0.95);
       color: #111;
     }
 
-    .tour-body {
-      padding: 12px;
-    }
+    .tour-body { padding: 14px; }
 
     .tour-title {
-      font-size: 14px;
+      font-size: 15.5px;
       font-weight: 800;
       color: #fff;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .tour-desc {
-      font-size: 11.5px;
+      font-size: 12.5px;
       color: var(--text-muted);
-      line-height: 1.35;
-      margin-bottom: 8px;
+      line-height: 1.4;
+      margin-bottom: 10px;
     }
 
     .tour-meta {
       display: flex;
       gap: 10px;
-      font-size: 11px;
+      font-size: 11.5px;
       color: #34D399;
       font-weight: 600;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .tour-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 8px;
+      padding-top: 10px;
       border-top: 1px solid var(--border-subtle);
     }
 
     .tour-price {
-      font-size: 15px;
+      font-size: 17px;
       font-weight: 900;
       color: #fff;
     }
@@ -599,32 +338,25 @@
       background: var(--brand-green);
       color: #fff;
       border: none;
-      padding: 7px 14px;
-      border-radius: 9px;
-      font-size: 12px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
     }
 
-    /*TRACKER & MODALS*/
-    .tracker-box {
-      background: var(--bg-surface-2);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      border-radius: 14px;
-      padding: 12px;
-      margin: 10px 16px;
-      display: none;
-    }
-    .tracker-box.active { display: block; }
-
+    /* НИЖНЕЕ МЕНЮ MINI APP */
     .miniapp-tabbar {
-      position: absolute;
+      position: fixed;
       bottom: 0;
-      left: 0;
-      right: 0;
-      height: 52px;
-      background: #111921;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 58px;
+      background: rgba(17, 25, 33, 0.96);
+      backdrop-filter: blur(12px);
       border-top: 1px solid var(--border-subtle);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -639,53 +371,56 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      font-size: 10px;
+      gap: 3px;
+      font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
     }
     .tab-item.active { color: var(--brand-green-light); }
 
+    /* МОДАЛЬНЫЕ ШТОРКИ (БРОНЬ И КВИЗ) */
     .sheet-backdrop {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.74);
+      background: rgba(0, 0, 0, 0.76);
       backdrop-filter: blur(4px);
       z-index: 50;
       display: none;
       align-items: flex-end;
+      justify-content: center;
     }
     .sheet-backdrop.open { display: flex; }
 
     .bottom-sheet {
       width: 100%;
-      max-height: 88%;
+      max-width: 480px;
+      max-height: 90vh;
       background: var(--bg-surface);
       border-top-left-radius: 24px;
       border-top-right-radius: 24px;
-      padding: 14px 16px 22px;
+      padding: 14px 16px 26px;
       overflow-y: auto;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .sheet-handle {
-      width: 38px;
+      width: 40px;
       height: 4px;
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.22);
       border-radius: 99px;
-      margin: 0 auto 12px;
+      margin: 0 auto 14px;
     }
 
     .addon-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
+      padding: 10px 12px;
       background: var(--bg-surface-2);
-      border-radius: 10px;
-      margin-bottom: 6px;
-      font-size: 12px;
+      border-radius: 11px;
+      margin-bottom: 7px;
+      font-size: 12.5px;
       cursor: pointer;
     }
 
@@ -694,340 +429,168 @@
       background: linear-gradient(135deg, var(--brand-green-light), var(--brand-green));
       color: #fff;
       border: none;
-      padding: 13px;
+      padding: 14px;
       border-radius: 13px;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-      margin-top: 10px;
-      font-family: inherit;
-    }
-
-    /* RIGHT COLUMN */
-    .scenario-info-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .arch-step {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 14px 16px;
-    }
-
-    .arch-step.highlighted {
-      border-color: var(--brand-green-light);
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(23, 33, 43, 0.95));
-    }
-
-    .arch-step-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-
-    .arch-step-title { font-size: 13.5px; font-weight: 700; color: #fff; }
-    .arch-badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 99px;
-      background: rgba(16, 185, 129, 0.15);
-      color: #34D399;
-    }
-
-    .arch-desc { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
-
-    .quick-demo-triggers {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
       margin-top: 12px;
-    }
-
-    .demo-trigger-btn {
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border-subtle);
-      color: #fff;
-      padding: 9px 11px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
       font-family: inherit;
-    }
-    .demo-trigger-btn:hover {
-      border-color: var(--brand-green-light);
-      background: rgba(16, 185, 129, 0.14);
-    }
-
-    @media (max-width: 1150px) {
-      .showcase-grid {
-        grid-template-columns: 1fr;
-        justify-items: center;
-      }
-      .panel-card { width: 100%; max-width: 540px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- TOP PRESENTATION BAR -->
-  <header class="presentation-topbar">
-    <div class="topbar-brand">
-      <span class="max-badge">🏔 MAX Mini App • Туризм и Экскурсии</span>
-      <div class="client-title">Демо для клиента: <span>Туроператор «БАШГИД» (bashgid.com/raspisanie)</span></div>
-    </div>
+  <div class="app-shell">
 
-    <div class="scenario-pills">
-      <button class="scenario-btn active" onclick="setScenarioMode('full', this)">🔄 Полный сценарий (Бот + Витрина 10 туров + Бронь)</button>
-      <button class="scenario-btn" onclick="openQuizModal()">🧭 Сценарий «Подбор тура за 30 сек»</button>
-      <button class="scenario-btn" onclick="setScenarioMode('mobile', this)">📱 Только экран телефона</button>
-      <a href="proposal.html" class="scenario-btn" style="text-decoration:none; background:linear-gradient(135deg,#F59E0B,#D97706); color:#111; font-weight:800;">📄 КП и расчёт окупаемости →</a>
-    </div>
-  </header>
-
-  <!-- 3-COLUMN INTERACTIVE SHOWCASE -->
-  <main class="showcase-grid">
-
-    <!-- COLUMN 1: MAX MESSENGER CHAT BOT -->
-    <section class="panel-card presentation-col-left">
-      <div class="panel-header">
-        <span class="panel-step-tag">Шаг 1 • Точка входа в MAX</span>
-        <span style="font-size: 12px; color: var(--text-muted);">Бот + Памятка туриста</span>
+    <!-- ШАПКА БАШГИД -->
+    <header class="bashgid-header">
+      <div class="brand-row">
+        <div class="brand-logo-wrap">
+          <div class="brand-emblem">🏔</div>
+          <div class="brand-text">
+            <h1>БАШГИД <span class="rgo-pill">ТУРОПЕРАТОР РБ</span></h1>
+            <p>Расписание туров и экскурсий</p>
+          </div>
+        </div>
+        <div class="loyalty-chip" onclick="openLoyaltySheet()">
+          <span class="pts" id="bonusBalanceDisplay">🎒 500 ₽</span>
+          <span class="lbl">Мои бонусы</span>
+        </div>
       </div>
 
-      <div class="bot-header-info">
-        <div class="bot-avatar">🏔</div>
+      <!-- ВЫБОР ГОРОДА ВЫЕЗДА -->
+      <div class="address-bar" onclick="cycleDepartureCity()">
         <div>
-          <div class="bot-name">БАШГИД • Туры по Башкирии <span style="color:#3B82F6;">✔</span></div>
-          <div class="bot-status">● Официальный туроператор • Бот в MAX</div>
+          <span>🚌 Город выезда: </span>
+          <strong id="departureCityText">Стерлитамак (ул. Мира, 1Б)</strong>
         </div>
+        <span class="eta-badge">Изменить ▾</span>
       </div>
+    </header>
 
-      <div class="bot-chat-window" id="botChatWindow">
-        <div class="chat-msg bot">
-          <strong>Салям! Добро пожаловать в «Башгид» 🏔🌲</strong><br><br>
-          Мы собрали актуальное <b>расписание ближайших выездов</b> (<i>Айгир, Мурадымовское ущелье, Торатау, Шульган-Таш, Айские притесы, Зилим</i>) прямо внутри мессенджера <b>MAX</b>!
-          <br><br>
-          🎁 Вам начислено <b>500 приветственных бонусов</b> на первую поездку.
-          <div class="bot-inline-btns">
-            <button class="bot-inline-btn" onclick="focusMiniApp()">📅 Открыть расписание (10 туров)</button>
-            <button class="bot-inline-btn" onclick="openQuizModal()">🧭 Подобрать тур на выходные</button>
-            <button class="bot-inline-btn" onclick="openBookingModal(1)">🔥 Горящие места: Айгир (осталось 4 места)</button>
-          </div>
-          <div class="chat-msg-time">10:15</div>
-        </div>
+    <!-- КАРТОЧКА АКТИВНОЙ БРОНИ -->
+    <div class="tracker-box" id="liveBookingTracker">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong style="font-size:13px; color:#34D399;" id="trackerTitle">🎫 Бронь #BG-204 подтверждена</strong>
+        <span style="font-size:10.5px; background:rgba(16,185,129,0.2); color:#34D399; padding:2px 8px; border-radius:6px;">Место закреплено</span>
       </div>
-    </section>
-
-    <!-- COLUMN 2: INTERACTIVE MAX MINI APP PHONE MOCKUP -->
-    <section class="phone-frame" id="phoneFrame">
-      <div class="max-webview-bar">
-        <button class="max-close-btn" onclick="resetView()">Закрыть</button>
-        <div class="max-webview-title">
-          <strong>БАШГИД • Расписание туров</strong>
-          <span>MAX Mini App • bashgid.com</span>
-        </div>
-        <div style="color:var(--text-muted);">•••</div>
+      <div style="font-size:12px; color:var(--text-muted); line-height:1.4;" id="trackerDetails">
+        Памятка туриста: возьмите удобную обувь, ветровку и термос. Координатор «Башгид» свяжется с вами накануне выезда!
       </div>
+    </div>
 
-      <div class="miniapp-scroll" id="miniappScroll">
-
-        <!-- Header -->
-        <div class="bashgid-header">
-          <div class="brand-row">
-            <div class="brand-logo-wrap">
-              <div class="brand-emblem">🏔</div>
-              <div class="brand-text">
-                <h1>БАШГИД <span class="rgo-pill">ТУРОПЕРАТОР РБ</span></h1>
-                <p>bashgid.com/raspisanie • 10 главных туров</p>
-              </div>
-            </div>
-            <div class="loyalty-chip" onclick="showLoyaltyToast()">
-              <span class="pts" id="bonusBalanceDisplay">🎒 500 ₽</span>
-              <span class="lbl">Клуб Башгид</span>
-            </div>
-          </div>
-
-          <!-- Departure City Selector -->
-          <div class="address-bar" onclick="cycleDepartureCity()">
-            <div>
-              <span>🚌 Выезд: </span>
-              <strong id="departureCityText">Стерлитамак (ул. Мира, 1Б)</strong>
-            </div>
-            <span class="eta-badge">Сменить город ▾</span>
-          </div>
-        </div>
-
-        <!-- Live Booking Pass (Appears after booking) -->
-        <div class="tracker-box" id="liveBookingTracker">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <strong style="font-size:12.5px; color:#34D399;" id="trackerTitle">🎫 Бронь #BG-204 подтверждена</strong>
-            <span style="font-size:10.5px; background:rgba(16,185,129,0.2); color:#34D399; padding:2px 7px; border-radius:6px;">Памятка в чате</span>
-          </div>
-          <div style="font-size:11.5px; color:var(--text-muted);" id="trackerDetails">
-            Место в автобусе закреплено. Чек-лист вещей и точка сбора отправлены вам в бот MAX.
-          </div>
-        </div>
-
-        <!-- Promo / Interactive Stories -->
-        <div class="stories-row">
-          <div class="story-card" onclick="openQuizModal()" style="background:linear-gradient(135deg,#059669,#047857);">
-            <span class="story-tag">🧭 Квиз за 30 сек</span>
-            <div class="story-title">Подобрать тур под ваш бюджет</div>
-          </div>
-          <div class="story-card" onclick="openBookingModal(1)" style="background:linear-gradient(135deg,#D97706,#B45309);">
-            <span class="story-tag">🔥 Осталось 4 места</span>
-            <div class="story-title">Рассвет на Айгире в эту субботу</div>
-          </div>
-          <div class="story-card" onclick="selectCategory('Многодневные', null)" style="background:linear-gradient(135deg,#4F46E5,#3730A3);">
-            <span class="story-tag">🏕 Экспедиции</span>
-            <div class="story-title">Башкирский «сок» и Зилим</div>
-          </div>
-        </div>
-
-        <!-- Search input -->
-        <div class="search-wrap">
-          <input type="text" class="search-input" id="searchInput" placeholder="🔎 Найти Айгир, Торатау, Шульган-Таш, Мурадымовское..." oninput="renderTours()" />
-        </div>
-
-        <!-- Categories -->
-        <div class="categories-sticky">
-          <button class="cat-chip active" onclick="selectCategory('all', this)">📅 Все 10 туров</button>
-          <button class="cat-chip" onclick="selectCategory('Однодневные', this)">⛰ Однодневные (7)</button>
-          <button class="cat-chip" onclick="selectCategory('Многодневные', this)">🏕 Многодневные (2)</button>
-          <button class="cat-chip" onclick="selectCategory('Релакс и Семья', this)">♨️ Источники и Семья (1)</button>
-        </div>
-
-        <!-- Tours List -->
-        <div class="catalog-section">
-          <div class="section-heading">
-            <span id="currentCatTitle">Актуальное расписание (bashgid.com)</span>
-            <span id="itemsCountLabel" style="font-size:11px; color:var(--text-muted);">10 туров</span>
-          </div>
-          <div class="products-grid" id="toursGrid"></div>
-        </div>
-
+    <!-- БЫСТРЫЕ ИСТОРИИ -->
+    <div class="stories-row">
+      <div class="story-card" onclick="openQuizModal()" style="background:linear-gradient(135deg,#059669,#047857);">
+        <span class="story-tag">🧭 Подбор за 30 сек</span>
+        <div class="story-title">Подобрать тур на выходные</div>
       </div>
-
-      <!-- Bottom Navigation -->
-      <nav class="miniapp-tabbar">
-        <button class="tab-item active" onclick="resetView()">
-          <span>📅</span>
-          <span>Расписание</span>
-        </button>
-        <button class="tab-item" onclick="openQuizModal()">
-          <span>🧭</span>
-          <span>Подбор тура</span>
-        </button>
-        <button class="tab-item" onclick="openBookingModal(1)">
-          <span>🎫</span>
-          <span>Бронь</span>
-        </button>
-        <button class="tab-item" onclick="showLoyaltyToast()">
-          <span>🎒</span>
-          <span>Бонусы (500)</span>
-        </button>
-      </nav>
-
-      <!-- BOOKING BOTTOM SHEET -->
-      <div class="sheet-backdrop" id="bookingModalBackdrop" onclick="closeBookingModal()">
-        <div class="bottom-sheet" onclick="event.stopPropagation()">
-          <div class="sheet-handle"></div>
-          <div id="bookingModalContent"></div>
-        </div>
+      <div class="story-card" onclick="openBookingModal(1)" style="background:linear-gradient(135deg,#D97706,#B45309);">
+        <span class="story-tag">🔥 Осталось 4 места</span>
+        <div class="story-title">Рассвет на Айгире в эту субботу</div>
       </div>
-
-      <!-- QUIZ BOTTOM SHEET -->
-      <div class="sheet-backdrop" id="quizModalBackdrop" onclick="closeQuizModal()">
-        <div class="bottom-sheet" onclick="event.stopPropagation()">
-          <div class="sheet-handle"></div>
-          <h3 style="font-size:15px; font-weight:800; margin-bottom:6px;">🧭 Подбор идеального тура по Башкирии</h3>
-          <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Ответьте на 2 вопроса, и Mini App подберёт маршрут из расписания Башгид:</p>
-
-          <div style="font-size:11.5px; font-weight:700; color:#34D399; margin-bottom:6px;">1. С кем планируете поездку?</div>
-          <label class="addon-row"><input type="radio" name="qWho" value="Активно в горы" checked /> 🥾 Хочу в горы и красивые виды (Айгир / Ямантау)</label>
-          <label class="addon-row"><input type="radio" name="qWho" value="С семьей и детьми" /> 👨‍👩‍👧 С семьёй, без сложных подъёмов (Торатау / Источники)</label>
-          <label class="addon-row"><input type="radio" name="qWho" value="Многодневный тур" /> 🏕 Полная перезагрузка на 4–5 дней (Зилим / Яктыкуль)</label>
-
-          <div style="font-size:11.5px; font-weight:700; color:#34D399; margin:10px 0 6px;">2. Из какого города вам удобнее выехать?</div>
-          <label class="addon-row"><input type="radio" name="qCity" value="Стерлитамак" checked /> 🚌 Стерлитамак (ул. Мира, 1Б)</label>
-          <label class="addon-row"><input type="radio" name="qCity" value="Салават / Ишимбай" /> 🚌 Салават / Ишимбай / Мелеуз</label>
-          <label class="addon-row"><input type="radio" name="qCity" value="Уфа" /> 🚌 Уфа</label>
-
-          <button class="primary-action-btn" onclick="applyQuizResult()">✨ Показать подходящие туры + закрепить 500 бонусов</button>
-        </div>
+      <div class="story-card" onclick="selectCategory('Многодневные', null)" style="background:linear-gradient(135deg,#4F46E5,#3730A3);">
+        <span class="story-tag">🏕 Экспедиции</span>
+        <div class="story-title">Многодневные туры по Башкирии</div>
       </div>
+    </div>
 
-    </section>
+    <!-- ПОИСК -->
+    <div class="search-wrap">
+      <input type="text" class="search-input" id="searchInput" placeholder="🔎 Найти Айгир, Торатау, Шульган-Таш, Мурадымовское..." oninput="renderTours()" />
+    </div>
 
-    <!-- COLUMN 3: SCENARIO ARCHITECTURE & BUSINESS VALUE FOR BASHGID -->
-    <section class="panel-card presentation-col-right">
-      <div class="panel-header">
-        <span class="panel-step-tag">Что предлагаем для bashgid.com</span>
-        <span style="font-size: 12px; color: var(--brand-green-light);">Демо на 10 турах</span>
+    <!-- ФИЛЬТРЫ КАТЕГОРИЙ -->
+    <div class="categories-sticky">
+      <button class="cat-chip active" onclick="selectCategory('all', this)">📅 Все туры (10)</button>
+      <button class="cat-chip" onclick="selectCategory('Однодневные', this)">⛰ Однодневные (7)</button>
+      <button class="cat-chip" onclick="selectCategory('Многодневные', this)">🏕 Многодневные (2)</button>
+      <button class="cat-chip" onclick="selectCategory('Релакс и Семья', this)">♨️ Источники и Семья (1)</button>
+    </div>
+
+    <!-- ВИТРИНА 10 ТУРОВ -->
+    <main class="catalog-section">
+      <div class="section-heading">
+        <span id="currentCatTitle">Ближайшие выезды «Башгид»</span>
+        <span id="itemsCountLabel" style="font-size:11.5px; color:var(--text-muted);">10 туров</span>
       </div>
+      <div class="products-grid" id="toursGrid"></div>
+    </main>
 
-      <h2 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Зачем туроператору «Башгид» свой Mini App в MAX</h2>
-      <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.45;">
-        Туристы из ВК и рассылок часто теряются на мобильной версии сайта или долго ждут ответа менеджера по наличию мест. <b>Mini App открывает расписание туров за 0,5 секунды</b> прямо в мессенджере:
+  </div>
+
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <nav class="miniapp-tabbar">
+    <button class="tab-item active" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+      <span style="font-size:16px;">📅</span>
+      <span>Расписание</span>
+    </button>
+    <button class="tab-item" onclick="openQuizModal()">
+      <span style="font-size:16px;">🧭</span>
+      <span>Подбор тура</span>
+    </button>
+    <button class="tab-item" onclick="openBookingModal(1)">
+      <span style="font-size:16px;">🎫</span>
+      <span>Бронирование</span>
+    </button>
+    <button class="tab-item" onclick="openLoyaltySheet()">
+      <span style="font-size:16px;">🎒</span>
+      <span>Бонусы (500)</span>
+    </button>
+  </nav>
+
+  <!-- ШТОРКА БРОНИРОВАНИЯ ТУРА -->
+  <div class="sheet-backdrop" id="bookingModalBackdrop" onclick="closeBookingModal()">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div id="bookingModalContent"></div>
+    </div>
+  </div>
+
+  <!-- ШТОРКА ПОДБОРА ТУРА (КВИЗ) -->
+  <div class="sheet-backdrop" id="quizModalBackdrop" onclick="closeQuizModal()">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <h3 style="font-size:16px; font-weight:800; margin-bottom:6px;">🧭 Подбор тура по Башкирии</h3>
+      <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">Ответьте на 2 вопроса, чтобы подобрать маршрут из расписания «Башгид»:</p>
+
+      <div style="font-size:12px; font-weight:700; color:#34D399; margin-bottom:7px;">1. Какой формат отдыха вам ближе?</div>
+      <label class="addon-row"><input type="radio" name="qWho" value="Однодневные" checked /> 🥾 В горы на 1 день (Айгир, Зилим, Притесы)</label>
+      <label class="addon-row"><input type="radio" name="qWho" value="Релакс и Семья" /> 👨‍👩‍👧 С семьёй и детьми без сложных подъёмов</label>
+      <label class="addon-row"><input type="radio" name="qWho" value="Многодневные" /> 🏕 Большой тур на 4–5 дней (Всё включено)</label>
+
+      <div style="font-size:12px; font-weight:700; color:#34D399; margin:12px 0 7px;">2. Ваш город посадки:</div>
+      <label class="addon-row"><input type="radio" name="qCity" value="0" checked /> 🚌 Стерлитамак (ул. Мира, 1Б)</label>
+      <label class="addon-row"><input type="radio" name="qCity" value="1" /> 🚌 Салават / Ишимбай / Мелеуз</label>
+      <label class="addon-row"><input type="radio" name="qCity" value="4" /> 🚌 Уфа</label>
+
+      <button class="primary-action-btn" onclick="applyQuizResult()">✨ Показать подходящие туры</button>
+    </div>
+  </div>
+
+  <!-- ШТОРКА БОНУСОВ -->
+  <div class="sheet-backdrop" id="loyaltyModalBackdrop" onclick="closeLoyaltySheet()">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <h3 style="font-size:16px; font-weight:800; margin-bottom:6px;">🎒 Клуб путешественников «Башгид»</h3>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.45; margin-bottom:14px;">
+        На вашем бонусном счёте в MAX: <strong style="color:#F59E0B;">500 приветственных бонусов (1 бонус = 1 ₽)</strong>.
       </p>
-
-      <div class="scenario-info-list">
-        <div class="arch-step highlighted">
-          <div class="arch-step-header">
-            <span class="arch-step-title">1. Живое расписание с остатком мест в автобусе</span>
-            <span class="arch-badge">+35% к конверсии в бронь</span>
-          </div>
-          <div class="arch-desc">
-            Турист видит 10 ближайших выездов, выбирает город посадки (<i>Стерлитамак, Салават, Ишимбай, Мелеуз, Уфа</i>), видит триггер «Осталось 4 места» и бронирует в 2 клика.
-          </div>
-        </div>
-
-        <div class="arch-step">
-          <div class="arch-step-header">
-            <span class="arch-step-title">2. Предоплата по СБП или заявка менеджеру</span>
-            <span class="arch-badge">Разгрузка менеджеров на 60%</span>
-          </div>
-          <div class="arch-desc">
-            Можно внести предоплату 1 000 ₽ за место через СБП (эквайринг 0.4%) или отправить готовую заявку с числом взрослых/детей напрямую менеджеру Башгид.
-          </div>
-        </div>
-
-        <div class="arch-step">
-          <div class="arch-step-header">
-            <span class="arch-step-title">3. Авто-памятка туриста и дожим «горящих мест»</span>
-            <span class="arch-badge">Добор автобусов до 100%</span>
-          </div>
-          <div class="arch-desc">
-            За 24 часа до выезда бот сам присылает точку сбора, список вещей и номер гида. А если в четверг в автобусе на Айгир осталось 3 пустых места — 1 пуш по базе в MAX закрывает группу за час.
-          </div>
-        </div>
+      <div class="addon-row">
+        <span>🎁 Приветственный бонус за вход в Mini App</span>
+        <strong style="color:#34D399;">+500 ₽</strong>
       </div>
-
-      <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-subtle);">
-        <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">
-          Быстрые сценарии для показа руководству «Башгид»:
-        </div>
-        <div class="quick-demo-triggers">
-          <button class="demo-trigger-btn" onclick="openBookingModal(1)">⛰ 1. Бронь тура «Айгир» (4 500 ₽)</button>
-          <button class="demo-trigger-btn" onclick="openQuizModal()">🧭 2. Квиз-подборщик тура</button>
-          <button class="demo-trigger-btn" onclick="triggerHotSeatsPush()">🔥 3. Пуш «Горящие 3 места в автобусе»</button>
-          <button class="demo-trigger-btn" onclick="simulateBooking(3)">🎫 4. Симулировать бронь + памятку гида</button>
-        </div>
+      <div class="addon-row">
+        <span>🔄 Кешбэк с каждой поездки «Башгид»</span>
+        <strong style="color:#F59E0B;">5% баллами</strong>
       </div>
-    </section>
-
-  </main>
+      <button class="primary-action-btn" onclick="closeLoyaltySheet()">Выбрать тур и применить 500 ₽</button>
+    </div>
+  </div>
 
   <script src="max-bridge.js"></script>
   <script>
-    // 10 РЕАЛЬНЫХ ТУРОВ ИЗ РАСПИСАНИЯ BASHGID.COM/RASPISANIE
     const TOURS = [
       {
         id: 1,
@@ -1038,7 +601,7 @@
         seatsLeft: 4,
         price: 4500,
         childPrice: 4100,
-        desc: 'Восхождение на легендарные скалы Зубы Шурале, вид на Малый Ямантау, Борисовы печи и горячий обед. Включён трансфер, ж/д билет на «Кукушку» и гид.',
+        desc: 'Восхождение на скалы Зубы Шурале, вид на Малый Ямантау, Борисовы печи и горячий обед. Включён трансфер, ж/д билет и сопровождение гида.',
         img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80'
       },
       {
@@ -1074,7 +637,7 @@
         seatsLeft: 3,
         price: 5300,
         childPrice: 4900,
-        desc: 'Заповедный Бурзянский район: древняя пещера с наскальными рисунками эпохи палеолита, современный музейный комплекс и музей бортевого мёда.',
+        desc: 'Заповедный Бурзянский район: древняя пещера с наскальными рисунками эпохи палеолита, современный музейный комплекс и пасека.',
         img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80'
       },
       {
@@ -1122,19 +685,19 @@
         seatsLeft: 9,
         price: 2900,
         childPrice: 2600,
-        desc: 'Целебные минеральные источники Красноусольска, купели, святой источник и экскурсия на экоферму «Великолепный страус». Идеально с детьми!',
+        desc: 'Целебные минеральные источники Красноусольска, купели, святой источник и экскурсия на экоферму «Великолепный страус».',
         img: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80'
       },
       {
         id: 9,
         category: 'Многодневные',
-        title: '«Зилим» — сердце Башкирии (Винклюзив)',
+        title: '«Зилим» — сердце Башкирии (Всё включено)',
         date: 'Сборный тур • 5 дней / 4 ночи',
         duration: '5 дней',
         seatsLeft: 3,
         price: 59000,
         childPrice: 54000,
-        desc: 'Большой брендовый тур по Башкирии: шиханы, природный парк Зилим, Киндерлинская пещера, гастрономия, проживание и полное сопровождение.',
+        desc: 'Большой брендовый тур по Башкирии: шиханы, природный парк Зилим, Киндерлинская пещера, гастрономия, проживание и гид.',
         img: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80'
       },
       {
@@ -1146,7 +709,7 @@
         seatsLeft: 5,
         price: 65500,
         childPrice: 61000,
-        desc: 'Курорт Банное (озеро Яктыкуль), подъём на фуникулёре на хребет Яманкай, Абзаково, горные ущелья Зауралья и башкирское гостеприимство.',
+        desc: 'Курорт Банное (озеро Яктыкуль), подъём на фуникулёре на хребет Яманкай, Абзаково, горные ущелья Зауралья.',
         img: 'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=800&q=80'
       }
     ];
@@ -1161,6 +724,9 @@
 
     let currentCategory = 'all';
     let cityIdx = 0;
+    let activeTourId = 1;
+    let adultsCount = 1;
+    let childCount = 0;
 
     function renderTours() {
       const grid = document.getElementById('toursGrid');
@@ -1193,7 +759,7 @@
             </div>
             <div class="tour-footer">
               <div>
-                <div style="font-size:10px; color:var(--text-muted);">Стоимость за 1 чел:</div>
+                <div style="font-size:10.5px; color:var(--text-muted);">Стоимость за 1 чел:</div>
                 <span class="tour-price">${t.price.toLocaleString('ru-RU')} ₽</span>
               </div>
               <button class="book-btn" onclick="event.stopPropagation(); openBookingModal(${t.id})">Забронировать →</button>
@@ -1208,7 +774,7 @@
       document.querySelectorAll('.cat-chip').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
       document.getElementById('currentCatTitle').textContent =
-        cat === 'all' ? 'Актуальное расписание (bashgid.com)' : `Категория: ${cat}`;
+        cat === 'all' ? 'Ближайшие выезды «Башгид»' : cat;
       renderTours();
     }
 
@@ -1217,11 +783,6 @@
       document.getElementById('departureCityText').textContent = DEPARTURE_CITIES[cityIdx];
       renderTours();
     }
-
-    // BOOKING MODAL
-    let activeTourId = 1;
-    let adultsCount = 1;
-    let childCount = 0;
 
     function openBookingModal(tourId) {
       activeTourId = tourId;
@@ -1246,66 +807,65 @@
 
     function renderBookingModal() {
       const t = TOURS.find(item => item.id === activeTourId) || TOURS[0];
-      const total = adultsCount * t.price + childCount * t.childPrice - 500;
+      const total = Math.max(0, adultsCount * t.price + childCount * t.childPrice - 500);
       const prepayment = (adultsCount + childCount) * 1000;
 
       document.getElementById('bookingModalContent').innerHTML = `
-        <div style="display:flex; gap:12px; align-items:center; margin-bottom:10px;">
-          <img src="${t.img}" style="width:74px; height:74px; border-radius:12px; object-fit:cover;" />
+        <div style="display:flex; gap:12px; align-items:center; margin-bottom:12px;">
+          <img src="${t.img}" style="width:76px; height:76px; border-radius:12px; object-fit:cover;" />
           <div>
             <span class="rgo-pill">📅 ${t.date}</span>
-            <h3 style="font-size:14.5px; font-weight:800; margin-top:4px;">${t.title}</h3>
-            <div style="font-size:11px; color:#F59E0B; font-weight:700;">🔥 В автобусе свободно ${t.seatsLeft} мест</div>
+            <h3 style="font-size:15px; font-weight:800; margin-top:4px;">${t.title}</h3>
+            <div style="font-size:11.5px; color:#F59E0B; font-weight:700;">🔥 Свободно ${t.seatsLeft} мест в автобусе</div>
           </div>
         </div>
 
-        <div style="font-size:11.5px; font-weight:700; color:var(--text-muted); margin:10px 0 6px;">Точка посадки туриста:</div>
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin:10px 0 6px;">Точка посадки:</div>
         <div class="addon-row" onclick="cycleDepartureCity(); renderBookingModal();">
           <span>🚌 <b>${DEPARTURE_CITIES[cityIdx]}</b></span>
           <span style="color:#34D399; font-weight:700;">Изменить ▾</span>
         </div>
 
-        <div style="font-size:11.5px; font-weight:700; color:var(--text-muted); margin:10px 0 6px;">Количество участников:</div>
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin:10px 0 6px;">Участники поездки:</div>
         <div class="addon-row">
-          <span>🧑 Взрослый билет (${t.price.toLocaleString('ru-RU')} ₽)</span>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <button onclick="changeTravelers('adults', -1)" style="width:24px;height:24px;border-radius:6px;border:none;background:#059669;color:#fff;font-weight:800;cursor:pointer;">−</button>
+          <span>🧑 Взрослый (${t.price.toLocaleString('ru-RU')} ₽)</span>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button onclick="changeTravelers('adults', -1)" style="width:26px;height:26px;border-radius:7px;border:none;background:#059669;color:#fff;font-weight:800;cursor:pointer;">−</button>
             <b>${adultsCount}</b>
-            <button onclick="changeTravelers('adults', 1)" style="width:24px;height:24px;border-radius:6px;border:none;background:#059669;color:#fff;font-weight:800;cursor:pointer;">+</button>
+            <button onclick="changeTravelers('adults', 1)" style="width:26px;height:26px;border-radius:7px;border:none;background:#059669;color:#fff;font-weight:800;cursor:pointer;">+</button>
           </div>
         </div>
         <div class="addon-row">
-          <span>🧒 Детский / пенсионный (${t.childPrice.toLocaleString('ru-RU')} ₽)</span>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <button onclick="changeTravelers('child', -1)" style="width:24px;height:24px;border-radius:6px;border:none;background:#059669;color:#fff;font-weight:800;cursor:pointer;">−</button>
+          <span>🧒 Детский / льготный (${t.childPrice.toLocaleString('ru-RU')} ₽)</span>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button onclick="changeTravelers('child', -1)" style="width:26px;height:26px;border-radius:7px;border:none;background:#059669;color:#fff;font-weight:800;cursor:pointer;">−</button>
             <b>${childCount}</b>
-            <button onclick="changeTravelers('child', 1)" style="width:24px;height:24px;border-radius:6px;border:none;background:#059669;color:#fff;font-weight:800;cursor:pointer;">+</button>
+            <button onclick="changeTravelers('child', 1)" style="width:26px;height:26px;border-radius:7px;border:none;background:#059669;color:#fff;font-weight:800;cursor:pointer;">+</button>
           </div>
         </div>
 
-        <div style="font-size:11.5px; font-weight:700; color:var(--text-muted); margin:10px 0 6px;">Формат бронирования (Демо без списания):</div>
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin:10px 0 6px;">Способ бронирования:</div>
         <label class="addon-row" style="border:1px solid rgba(16,185,129,0.45);">
-          <span>💠 Предоплата за место по СБП (${prepayment.toLocaleString('ru-RU')} ₽)</span>
-          <input type="radio" name="bookPayMode" value="Предоплата СБП ${prepayment} ₽" checked />
+          <span>💠 Предоплата по СБП (${prepayment.toLocaleString('ru-RU')} ₽)</span>
+          <input type="radio" name="bookPayMode" checked />
         </label>
         <label class="addon-row">
-          <span>💳 Полная оплата со скидкой 500 бонусов (${total.toLocaleString('ru-RU')} ₽)</span>
-          <input type="radio" name="bookPayMode" value="Полная оплата ${total} ₽" />
+          <span>💳 Полная оплата со скидкой 500 ₽ (${total.toLocaleString('ru-RU')} ₽)</span>
+          <input type="radio" name="bookPayMode" />
         </label>
         <label class="addon-row">
-          <span>📞 Оставить бронь без оплаты (звонок менеджера)</span>
-          <input type="radio" name="bookPayMode" value="Заявка менеджеру" />
+          <span>📞 Оставить заявку менеджеру «Башгид»</span>
+          <input type="radio" name="bookPayMode" />
         </label>
 
-        <button class="primary-action-btn" onclick="simulateBooking(${t.id})">
-          ✅ Подтвердить демо-бронь (${adultsCount + childCount} чел.)
+        <button class="primary-action-btn" onclick="confirmBooking(${t.id})">
+          ✅ Забронировать место (${adultsCount + childCount} чел.)
         </button>
       `;
     }
 
-    async function simulateBooking(tourId) {
+    async function confirmBooking(tourId) {
       const t = TOURS.find(item => item.id === tourId) || TOURS[0];
-      const totalPeople = adultsCount + childCount;
       const city = DEPARTURE_CITIES[cityIdx];
 
       if (window.MaxBridge) {
@@ -1320,26 +880,15 @@
       }
 
       closeBookingModal();
-      document.getElementById('liveBookingTracker').classList.add('active');
+      const tracker = document.getElementById('liveBookingTracker');
+      tracker.classList.add('active');
       document.getElementById('trackerTitle').textContent = `🎫 Бронь #BG-208: ${t.title}`;
-      document.getElementById('miniappScroll').scrollTop = 0;
+      document.getElementById('trackerDetails').textContent =
+        `Место посадки: ${city}. Участников: ${adultsCount + childCount}. Памятка туриста и контакты гида закрепленны за вашей бронью!`;
       document.getElementById('bonusBalanceDisplay').textContent = '🎒 225 ₽';
-
-      appendBotMessage('user', `Забронировал тур «${t.title}» (${totalPeople} чел., выезд: ${city})`);
-
-      setTimeout(() => {
-        appendBotMessage('bot', `
-          ✅ <b>Бронь #BG-208 в «Башгид» подтверждена!</b><br><br>
-          🏔 <b>Маршрут:</b> ${t.title}<br>
-          📅 <b>Дата:</b> ${t.date}<br>
-          🚌 <b>Место посадки:</b> ${city}<br>
-          👥 <b>Участники:</b> взр. ${adultsCount}, дет. ${childCount}<br><br>
-          📋 <b>Памятка туриста:</b> Возьмите удобную треккинговую обувь, ветровку, термос с чаем и пауэрбанк. Координатор группы свяжется с вами накануне выезда!
-        `);
-      }, 450);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // QUIZ
     function openQuizModal() {
       document.getElementById('quizModalBackdrop').classList.add('open');
     }
@@ -1347,53 +896,21 @@
       document.getElementById('quizModalBackdrop').classList.remove('open');
     }
     function applyQuizResult() {
+      const selectedCat = document.querySelector('input[name="qWho"]:checked')?.value || 'all';
+      const selectedCity = Number(document.querySelector('input[name="qCity"]:checked')?.value || 0);
+      cityIdx = selectedCity;
+      document.getElementById('departureCityText').textContent = DEPARTURE_CITIES[cityIdx];
       closeQuizModal();
-      appendBotMessage('user', 'Прошёл квиз-подбор тура на выходные 🧭');
-      setTimeout(() => {
-        appendBotMessage('bot', '✨ <b>Подобрали для вас ТОП-3 маршрута из расписания Башгид:</b><br>1. Айгир — жемчужина Южного Урала (4 500 ₽)<br>2. Мурадымовское ущелье (3 600 ₽)<br>3. Геопарк «Торатау» (3 300 ₽)<br><br>🎁 Скидка <b>500 бонусов</b> автоматически активирована в Mini App!');
-      }, 350);
+      selectCategory(selectedCat, null);
     }
 
-    function triggerHotSeatsPush() {
-      appendBotMessage('bot', '🔥 <b>Горящие места на эту субботу!</b><br>В автобусе на тур <b>«Айгир — жемчужина Южного Урала»</b> освободилось 3 места (выезд из Стерлитамака и Салавата).<br><br>Заберите места прямо сейчас со скидкой <b>-500 ₽</b> по кнопке в Mini App!');
+    function openLoyaltySheet() {
+      document.getElementById('loyaltyModalBackdrop').classList.add('open');
+    }
+    function closeLoyaltySheet() {
+      document.getElementById('loyaltyModalBackdrop').classList.remove('open');
     }
 
-    function showLoyaltyToast() {
-      appendBotMessage('bot', '🎒 <b>Клуб путешественников «Башгид» в MAX:</b> На вашем счету <b>500 бонусов</b> (1 бонус = 1 ₽). Копите 5% кешбэка с каждой поездки и оплачивайте до 15% стоимости следующих туров!');
-    }
-
-    function appendBotMessage(role, html) {
-      const win = document.getElementById('botChatWindow');
-      const msg = document.createElement('div');
-      msg.className = `chat-msg ${role}`;
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-      msg.innerHTML = `${html}<div class="chat-msg-time">${timeStr}</div>`;
-      win.appendChild(msg);
-      win.scrollTop = win.scrollHeight;
-    }
-
-    function focusMiniApp() {
-      document.getElementById('phoneFrame').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function resetView() {
-      document.getElementById('miniappScroll').scrollTop = 0;
-    }
-
-    function setScenarioMode(mode, btn) {
-      document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      if (mode === 'mobile') {
-        document.body.classList.add('fullscreen-mobile');
-      } else {
-        document.body.classList.remove('fullscreen-mobile');
-      }
-    }
-
-    if (window.location.search.includes('mode=mobile') || (window.MaxBridge && window.MaxBridge.isNative)) {
-      document.body.classList.add('fullscreen-mobile');
-    }
     renderTours();
   </script>
 </body>
