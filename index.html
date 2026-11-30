@@ -3,30 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ШАУРХАН — Демо Mini App для мессенджера MAX (MAXYapp Сценарии)</title>
+  <title>БАШГИД • Расписание туров по Башкирии</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --brand-orange: #FF5A1F;
-      --brand-orange-dark: #E0450E;
-      --brand-orange-soft: rgba(255, 90, 31, 0.14);
-      --brand-gold: #FFB800;
-      --halal-green: #10B981;
-      --max-purple: #6C47FF;
-      --max-blue: #2563EB;
-      --bg-page: #0B0D13;
-      --bg-card: #151822;
-      --bg-app: #11131A;
-      --bg-surface: #1A1D27;
-      --bg-surface-2: #232736;
+      --brand-green: #059669;
+      --brand-green-light: #10B981;
+      --brand-green-soft: rgba(16, 185, 129, 0.15);
+      --brand-gold: #F59E0B;
+      --bg-app: #0E151C;
+      --bg-surface: #17212B;
+      --bg-surface-2: #1F2C3A;
       --text-main: #F9FAFB;
       --text-muted: #9CA3AF;
       --border-subtle: rgba(255, 255, 255, 0.08);
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
     }
 
     * {
@@ -36,351 +28,36 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at 15% 15%, rgba(255, 90, 31, 0.14), transparent 40%),
-                  radial-gradient(circle at 85% 20%, rgba(108, 71, 255, 0.14), transparent 45%),
-                  var(--bg-page);
+      background: var(--bg-app);
       color: var(--text-main);
       min-height: 100vh;
+      width: 100%;
       overflow-x: hidden;
     }
 
-    /* TOP DEMO PRESENTATION BAR */
-    .presentation-topbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 12px 24px;
-      background: rgba(11, 13, 19, 0.88);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .topbar-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .max-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #6C47FF, #3B82F6);
-      font-weight: 700;
-      font-size: 12px;
-      letter-spacing: 0.4px;
-      color: #fff;
-    }
-
-    .client-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .client-title span {
-      color: var(--brand-orange);
-    }
-
-    .scenario-pills {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-surface);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .scenario-btn {
-      background: transparent;
-      color: var(--text-muted);
-      border: none;
-      padding: 7px 13px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      font-family: inherit;
-    }
-
-    .scenario-btn:hover {
-      color: #fff;
-    }
-
-    .scenario-btn.active {
-      background: var(--brand-orange);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(255, 90, 31, 0.35);
-    }
-
-    /* MAIN SHOWCASE LAYOUT */
-    .showcase-grid {
-      max-width: 1340px;
+    /* Контейнер чистого Mini App на весь экран (на ПК аккуратно центрируется без рамок) */
+    .app-shell {
+      max-width: 480px;
       margin: 0 auto;
-      padding: 28px 24px 60px;
-      display: grid;
-      grid-template-columns: 340px 410px 1fr;
-      gap: 28px;
-      align-items: start;
-    }
-
-    body.fullscreen-mobile .presentation-col-left,
-    body.fullscreen-mobile .presentation-col-right {
-      display: none;
-    }
-
-    body.fullscreen-mobile .showcase-grid {
-      grid-template-columns: 1fr;
-      justify-items: center;
-      padding-top: 16px;
-    }
-
-    /* LEFT COLUMN: MAX BOT SIMULATOR */
-    .panel-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-    }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .panel-step-tag {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      font-weight: 700;
-      color: #8B5CF6;
-      background: rgba(139, 92, 246, 0.14);
-      padding: 4px 9px;
-      border-radius: 6px;
-    }
-
-    .bot-header-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .bot-avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--brand-orange), #FF8C00);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 18px;
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(255, 90, 31, 0.35);
-    }
-
-    .bot-name {
-      font-size: 14px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .verified-icon {
-      color: #3B82F6;
-      font-size: 14px;
-    }
-
-    .bot-status {
-      font-size: 12px;
-      color: var(--halal-green);
-    }
-
-    .bot-chat-window {
-      background: #0D0F17;
-      border-radius: 16px;
-      padding: 14px;
-      height: 440px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .chat-msg {
-      max-width: 88%;
-      padding: 11px 13px;
-      border-radius: 14px;
-      font-size: 12.5px;
-      line-height: 1.45;
-      animation: fadeUp 0.25s ease;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .chat-msg.bot {
-      background: var(--bg-surface-2);
-      color: var(--text-main);
-      align-self: flex-start;
-      border-bottom-left-radius: 4px;
-    }
-
-    .chat-msg.user {
-      background: linear-gradient(135deg, #6C47FF, #4F46E5);
-      color: #fff;
-      align-self: flex-end;
-      border-bottom-right-radius: 4px;
-    }
-
-    .chat-msg-time {
-      font-size: 10px;
-      color: rgba(255, 255, 255, 0.45);
-      margin-top: 4px;
-      text-align: right;
-    }
-
-    .bot-inline-btns {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .bot-inline-btn {
-      background: rgba(255, 90, 31, 0.16);
-      border: 1px solid rgba(255, 90, 31, 0.4);
-      color: #FF8255;
-      padding: 8px 10px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.18s;
-      font-family: inherit;
-    }
-
-    .bot-inline-btn:hover {
-      background: var(--brand-orange);
-      color: #fff;
-    }
-
-    /* CENTER COLUMN: PHONE FRAME WITH MAX MINI APP */
-    .phone-frame {
-      width: 400px;
-      height: 800px;
+      min-height: 100vh;
       background: var(--bg-app);
-      border-radius: 42px;
-      border: 10px solid #222634;
-      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.65),
-                  0 0 0 1px rgba(255, 255, 255, 0.1);
+      padding-bottom: 84px;
       position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
     }
 
-    /* MAX Messenger Native Top Sheet Bar */
-    .max-webview-bar {
-      background: #161923;
-      padding: 10px 16px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border-subtle);
-      user-select: none;
-      z-index: 30;
-    }
-
-    .max-webview-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .max-close-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: none;
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .max-webview-title {
-      text-align: center;
-    }
-
-    .max-webview-title strong {
-      font-size: 13px;
-      display: block;
-      color: #fff;
-    }
-
-    .max-webview-title span {
-      font-size: 10px;
-      color: #8B5CF6;
-      font-weight: 600;
-    }
-
-    .max-menu-dots {
-      color: var(--text-muted);
-      font-size: 16px;
-      padding: 2px 6px;
-    }
-
-    /* MINI APP SCROLLABLE BODY */
-    .miniapp-scroll {
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding-bottom: 92px;
-      scroll-behavior: smooth;
-    }
-
-    .miniapp-scroll::-webkit-scrollbar {
-      width: 4px;
-    }
-    .miniapp-scroll::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 4px;
-    }
-
-    /* BRAND HEADER INSIDE MINI APP */
-    .shaurkhan-header {
-      padding: 14px 16px 12px;
-      background: linear-gradient(180deg, rgba(255, 90, 31, 0.16) 0%, rgba(17, 19, 26, 0) 100%);
+    /* HEADER */
+    .bashgid-header {
+      padding: 16px 16px 12px;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.18) 0%, rgba(14, 21, 28, 0) 100%);
     }
 
     .brand-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .brand-logo-wrap {
@@ -390,27 +67,26 @@
     }
 
     .brand-emblem {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #FF5A1F, #FF9900);
+      background: linear-gradient(135deg, #059669, #10B981);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
-      box-shadow: 0 4px 14px rgba(255, 90, 31, 0.4);
+      font-size: 21px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
     }
 
     .brand-text h1 {
       font-size: 17px;
       font-weight: 900;
-      letter-spacing: 0.5px;
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    .halal-pill {
+    .rgo-pill {
       font-size: 10px;
       background: rgba(16, 185, 129, 0.16);
       color: #34D399;
@@ -421,61 +97,22 @@
     }
 
     .brand-text p {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--text-muted);
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .loyalty-chip {
-      background: linear-gradient(135deg, rgba(255, 184, 0, 0.18), rgba(255, 90, 31, 0.18));
-      border: 1px solid rgba(255, 184, 0, 0.4);
-      padding: 6px 10px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(16, 185, 129, 0.18));
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 6px 11px;
       border-radius: 12px;
       text-align: right;
       cursor: pointer;
     }
 
-    .loyalty-chip .pts {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--brand-gold);
-      display: block;
-    }
-
-    .loyalty-chip .lbl {
-      font-size: 9.5px;
-      color: var(--text-muted);
-    }
-
-    /* DELIVERY / PICKUP SWITCHER */
-    .fulfillment-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg-surface);
-      padding: 3px;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-      margin-bottom: 10px;
-    }
-
-    .fulfill-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      padding: 8px 10px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-family: inherit;
-    }
-
-    .fulfill-btn.active {
-      background: var(--bg-surface-2);
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    }
+    .loyalty-chip .pts { font-size: 13.5px; font-weight: 800; color: var(--brand-gold); display: block; }
+    .loyalty-chip .lbl { font-size: 10px; color: var(--text-muted); }
 
     .address-bar {
       display: flex;
@@ -483,47 +120,41 @@
       justify-content: space-between;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      padding: 8px 12px;
-      border-radius: 11px;
-      font-size: 12px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 12.5px;
       cursor: pointer;
     }
 
-    .address-bar-left {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      overflow: hidden;
-    }
-
-    .address-bar-left span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-weight: 500;
-    }
-
     .eta-badge {
-      font-size: 11px;
-      color: var(--brand-orange);
+      font-size: 11.5px;
+      color: var(--brand-green-light);
       font-weight: 700;
       white-space: nowrap;
     }
 
-    /* STORIES / PROMO BANNERS */
+    /* БАННЕР ПОДТВЕРЖДЕННОЙ БРОНИ */
+    .tracker-box {
+      background: var(--bg-surface-2);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      border-radius: 14px;
+      padding: 13px;
+      margin: 8px 16px 12px;
+      display: none;
+    }
+    .tracker-box.active { display: block; }
+
+    /* ИСТОРИИ / БЫСТРЫЕ ПОДБОРКИ */
     .stories-row {
       display: flex;
       gap: 10px;
       padding: 4px 16px 12px;
       overflow-x: auto;
     }
-
-    .stories-row::-webkit-scrollbar {
-      display: none;
-    }
+    .stories-row::-webkit-scrollbar { display: none; }
 
     .story-card {
-      min-width: 145px;
+      min-width: 156px;
       height: 86px;
       border-radius: 14px;
       padding: 10px 12px;
@@ -531,109 +162,76 @@
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
-      position: relative;
-      overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      transition: transform 0.18s;
-    }
-
-    .story-card:hover {
-      transform: translateY(-2px);
-    }
-
-    .story-card.s-hit {
-      background: linear-gradient(135deg, #FF5A1F 0%, #B91C1C 100%);
-    }
-
-    .story-card.s-repeat {
-      background: linear-gradient(135deg, #6C47FF 0%, #2563EB 100%);
-    }
-
-    .story-card.s-preorder {
-      background: linear-gradient(135deg, #059669 0%, #0D9488 100%);
     }
 
     .story-tag {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 800;
       text-transform: uppercase;
-      background: rgba(0, 0, 0, 0.3);
-      padding: 2px 7px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 8px;
       border-radius: 99px;
       width: fit-content;
     }
 
     .story-title {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       line-height: 1.25;
       color: #fff;
     }
 
-    /* SEARCH BAR */
-    .search-wrap {
-      padding: 0 16px 10px;
-    }
-
+    /* ПОИСК И КАТЕГОРИИ */
+    .search-wrap { padding: 0 16px 10px; }
     .search-input {
       width: 100%;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       color: #fff;
-      padding: 9px 12px;
-      border-radius: 11px;
-      font-size: 12.5px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
       font-family: inherit;
       outline: none;
     }
+    .search-input:focus { border-color: var(--brand-green-light); }
 
-    .search-input:focus {
-      border-color: var(--brand-orange);
-    }
-
-    /* STICKY CATEGORIES */
     .categories-sticky {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(17, 19, 26, 0.94);
+      background: rgba(14, 21, 28, 0.95);
       backdrop-filter: blur(12px);
-      padding: 8px 16px;
+      padding: 9px 16px;
       display: flex;
-      gap: 7px;
+      gap: 8px;
       overflow-x: auto;
       border-bottom: 1px solid var(--border-subtle);
     }
-
-    .categories-sticky::-webkit-scrollbar {
-      display: none;
-    }
+    .categories-sticky::-webkit-scrollbar { display: none; }
 
     .cat-chip {
       background: var(--bg-surface);
       color: var(--text-muted);
       border: 1px solid var(--border-subtle);
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
-      transition: all 0.18s;
       font-family: inherit;
     }
 
     .cat-chip.active {
-      background: var(--brand-orange);
+      background: var(--brand-green);
       color: #fff;
-      border-color: var(--brand-orange);
+      border-color: var(--brand-green);
     }
 
-    /* PRODUCT GRID */
-    .catalog-section {
-      padding: 14px 16px 6px;
-    }
-
+    /* СПИСОК ТУРОВ */
+    .catalog-section { padding: 14px 16px 10px; }
     .section-heading {
       font-size: 15px;
       font-weight: 800;
@@ -643,232 +241,122 @@
       justify-content: space-between;
     }
 
-    .section-heading span {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
     .products-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .product-card {
+    .tour-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: transform 0.16s, border-color 0.16s;
       cursor: pointer;
-      position: relative;
     }
 
-    .product-card:hover {
-      border-color: rgba(255, 90, 31, 0.45);
-      transform: translateY(-2px);
-    }
-
-    .product-thumb {
-      height: 112px;
+    .tour-thumb {
+      height: 160px;
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       overflow: hidden;
-      background: #232736;
+      background: #1F2C3A;
     }
 
-    .product-thumb img {
+    .tour-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.3s ease;
     }
 
-    .product-card:hover .product-thumb img {
-      transform: scale(1.06);
-    }
-
-    .product-badges {
+    .tour-badges {
       position: absolute;
-      top: 7px;
-      left: 7px;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .p-badge {
-      font-size: 9.5px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 6px;
-      text-transform: uppercase;
-    }
-
-    .p-badge.hit {
-      background: var(--brand-orange);
-      color: #fff;
-    }
-
-    .p-badge.spicy {
-      background: #DC2626;
-      color: #fff;
-    }
-
-    .p-badge.new {
-      background: #10B981;
-      color: #fff;
-    }
-
-    .product-body {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
       justify-content: space-between;
+      align-items: center;
     }
 
-    .product-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      line-height: 1.28;
-      margin-bottom: 4px;
+    .t-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(14, 21, 28, 0.85);
       color: #fff;
+      backdrop-filter: blur(4px);
     }
 
-    .product-desc {
-      font-size: 10.5px;
+    .t-badge.seats {
+      background: rgba(245, 158, 11, 0.95);
+      color: #111;
+    }
+
+    .tour-body { padding: 14px; }
+
+    .tour-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .tour-desc {
+      font-size: 12.5px;
       color: var(--text-muted);
-      line-height: 1.35;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      margin-bottom: 8px;
+      line-height: 1.4;
+      margin-bottom: 10px;
     }
 
-    .product-weight {
-      font-size: 10px;
-      color: #6B7280;
-      margin-bottom: 8px;
+    .tour-meta {
+      display: flex;
+      gap: 10px;
+      font-size: 11.5px;
+      color: #34D399;
+      font-weight: 600;
+      margin-bottom: 12px;
     }
 
-    .product-footer {
+    .tour-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
     }
 
-    .product-price {
-      font-size: 14px;
-      font-weight: 800;
+    .tour-price {
+      font-size: 17px;
+      font-weight: 900;
       color: #fff;
     }
 
-    .add-btn {
-      background: var(--brand-orange-soft);
-      color: var(--brand-orange);
-      border: 1px solid rgba(255, 90, 31, 0.35);
-      padding: 5px 11px;
-      border-radius: 9px;
-      font-size: 12px;
+    .book-btn {
+      background: var(--brand-green);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.16s;
       font-family: inherit;
     }
 
-    .add-btn:hover {
-      background: var(--brand-orange);
-      color: #fff;
-    }
-
-    .qty-control {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--brand-orange);
-      color: #fff;
-      border-radius: 9px;
-      padding: 3px 6px;
-    }
-
-    .qty-btn {
-      background: transparent;
-      border: none;
-      color: #fff;
-      font-weight: 800;
-      font-size: 13px;
-      width: 18px;
-      height: 18px;
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    .qty-val {
-      font-size: 12px;
-      font-weight: 700;
-      min-width: 12px;
-      text-align: center;
-    }
-
-    /* FLOATING CART BAR & BOTTOM NAV */
-    .floating-cart-bar {
-      position: absolute;
-      bottom: 58px;
-      left: 14px;
-      right: 14px;
-      background: linear-gradient(135deg, var(--brand-orange), #E0450E);
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: 15px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 10px 25px rgba(255, 90, 31, 0.45);
-      cursor: pointer;
-      z-index: 35;
-      animation: fadeUp 0.2s ease;
-    }
-
-    .floating-cart-bar.visible {
-      display: flex;
-    }
-
-    .cart-bar-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .cart-count-pill {
-      background: rgba(0, 0, 0, 0.25);
-      padding: 2px 8px;
-      border-radius: 99px;
-      font-size: 12px;
-    }
-
-    .cart-bar-price {
-      font-size: 14px;
-      font-weight: 800;
-    }
-
+    /* НИЖНЕЕ МЕНЮ MINI APP */
     .miniapp-tabbar {
-      position: absolute;
+      position: fixed;
       bottom: 0;
-      left: 0;
-      right: 0;
-      height: 52px;
-      background: #161923;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 58px;
+      background: rgba(17, 25, 33, 0.96);
+      backdrop-filter: blur(12px);
       border-top: 1px solid var(--border-subtle);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -883,1356 +371,550 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      font-size: 10px;
+      gap: 3px;
+      font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
     }
+    .tab-item.active { color: var(--brand-green-light); }
 
-    .tab-item.active {
-      color: var(--brand-orange);
-    }
-
-    .tab-icon {
-      font-size: 15px;
-    }
-
-    /* BOTTOM SHEET MODALS (Product Customization & Cart / Checkout) */
+    /* МОДАЛЬНЫЕ ШТОРКИ (БРОНЬ И КВИЗ) */
     .sheet-backdrop {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.76);
       backdrop-filter: blur(4px);
       z-index: 50;
       display: none;
       align-items: flex-end;
+      justify-content: center;
     }
-
-    .sheet-backdrop.open {
-      display: flex;
-    }
+    .sheet-backdrop.open { display: flex; }
 
     .bottom-sheet {
       width: 100%;
-      max-height: 86%;
+      max-width: 480px;
+      max-height: 90vh;
       background: var(--bg-surface);
       border-top-left-radius: 24px;
       border-top-right-radius: 24px;
-      padding: 16px;
+      padding: 14px 16px 26px;
       overflow-y: auto;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      animation: slideSheet 0.22s ease-out;
-    }
-
-    @keyframes slideSheet {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .sheet-handle {
-      width: 38px;
+      width: 40px;
       height: 4px;
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.22);
       border-radius: 99px;
-      margin: 0 auto 12px;
-    }
-
-    .option-group-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin: 12px 0 7px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+      margin: 0 auto 14px;
     }
 
     .addon-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
+      padding: 10px 12px;
       background: var(--bg-surface-2);
-      border-radius: 10px;
-      margin-bottom: 6px;
+      border-radius: 11px;
+      margin-bottom: 7px;
       font-size: 12.5px;
       cursor: pointer;
     }
 
-    .addon-row input {
-      accent-color: var(--brand-orange);
-      transform: scale(1.15);
-    }
-
     .primary-action-btn {
       width: 100%;
-      background: linear-gradient(135deg, var(--brand-orange), #E0450E);
+      background: linear-gradient(135deg, var(--brand-green-light), var(--brand-green));
       color: #fff;
       border: none;
-      padding: 13px;
+      padding: 14px;
       border-radius: 13px;
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
       margin-top: 12px;
       font-family: inherit;
-      box-shadow: 0 6px 18px rgba(255, 90, 31, 0.35);
-    }
-
-    /* RIGHT COLUMN: SCENARIO ARCHITECTURE & BUSINESS VALUE (maxyapp.ru/#scenarios style) */
-    .scenario-info-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .arch-step {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 14px 16px;
-      transition: border-color 0.2s;
-    }
-
-    .arch-step.highlighted {
-      border-color: var(--brand-orange);
-      background: linear-gradient(135deg, rgba(255, 90, 31, 0.1), rgba(26, 29, 39, 0.95));
-    }
-
-    .arch-step-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-
-    .arch-step-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .arch-badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 99px;
-      background: rgba(16, 185, 129, 0.15);
-      color: #34D399;
-    }
-
-    .arch-desc {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    .integration-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .int-pill {
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--bg-surface-2);
-      color: #E5E7EB;
-      padding: 4px 9px;
-      border-radius: 7px;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .quick-demo-triggers {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .demo-trigger-btn {
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border-subtle);
-      color: #fff;
-      padding: 9px 11px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.18s;
-      font-family: inherit;
-    }
-
-    .demo-trigger-btn:hover {
-      border-color: var(--brand-orange);
-      background: rgba(255, 90, 31, 0.12);
-    }
-
-    /* ORDER TRACKER STATUS CARD */
-    .tracker-box {
-      background: var(--bg-surface-2);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      border-radius: 14px;
-      padding: 12px;
-      margin: 10px 16px;
-      display: none;
-    }
-
-    .tracker-box.active {
-      display: block;
-    }
-
-    .tracker-steps {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 10px;
-      position: relative;
-    }
-
-    .t-step {
-      font-size: 10px;
-      text-align: center;
-      color: var(--text-muted);
-      flex: 1;
-    }
-
-    .t-step.done {
-      color: var(--halal-green);
-      font-weight: 700;
-    }
-
-    @media (max-width: 1150px) {
-      .showcase-grid {
-        grid-template-columns: 1fr;
-        justify-items: center;
-      }
-      .panel-card {
-        width: 100%;
-        max-width: 540px;
-      }
     }
   </style>
 </head>
 <body>
 
-  <!-- TOP PRESENTATION BAR -->
-  <header class="presentation-topbar">
-    <div class="topbar-brand">
-      <span class="max-badge">⚡ MAX Mini App • Сценарии MAXYapp</span>
-      <div class="client-title">Демо для клиента: <span>«ШАУРХАН» (shaurkhan.ru)</span></div>
-    </div>
+  <div class="app-shell">
 
-    <div class="scenario-pills">
-      <button class="scenario-btn active" onclick="setScenarioMode('full', this)">🔄 Полный сценарий (Бот + Mini App + Касса)</button>
-      <button class="scenario-btn" onclick="setScenarioMode('preorder', this)">⏱ Сценарий «Предзаказ без очереди»</button>
-      <button class="scenario-btn" onclick="setScenarioMode('mobile', this)">📱 Только экран телефона</button>
-      <a href="proposal.html" class="scenario-btn" style="text-decoration:none; background:linear-gradient(135deg,#10B981,#059669); color:#fff;">📄 КП и расчёт окупаемости →</a>
-    </div>
-  </header>
-
-  <!-- 3-COLUMN INTERACTIVE SHOWCASE -->
-  <main class="showcase-grid">
-
-    <!-- COLUMN 1: MAX MESSENGER CHAT BOT -->
-    <section class="panel-card presentation-col-left">
-      <div class="panel-header">
-        <span class="panel-step-tag">Шаг 1 • Точка входа в MAX</span>
-        <span style="font-size: 12px; color: var(--text-muted);">Чат-бот + Уведомления</span>
+    <!-- ШАПКА БАШГИД -->
+    <header class="bashgid-header">
+      <div class="brand-row">
+        <div class="brand-logo-wrap">
+          <div class="brand-emblem" style="background:#fff; padding:4px; overflow:hidden;">
+            <img src="https://static.tildacdn.com/tild3139-3437-4136-b037-333432333738/logo_bashgid.svg" alt="Башгид" style="width:100%; height:100%; object-fit:contain;" />
+          </div>
+          <div class="brand-text">
+            <h1>БАШГИД <span class="rgo-pill">ТУРОПЕРАТОР РБ</span></h1>
+            <p>bashgid.com/raspisanie • 10 туров</p>
+          </div>
+        </div>
+        <div class="loyalty-chip" onclick="openLoyaltySheet()">
+          <span class="pts" id="bonusBalanceDisplay">🎒 500 ₽</span>
+          <span class="lbl">Мои бонусы</span>
+        </div>
       </div>
 
-      <div class="bot-header-info">
-        <div class="bot-avatar" style="overflow:hidden; padding:0; background:#1A1D27;">
-          <img src="https://img-api.yumapos.ru/image/crop/original/d013fb7a-fab4-8472-4fb6-fed857bf00cb.png" alt="Шаурхан" style="width:100%; height:100%; object-fit:contain;" />
-        </div>
+      <!-- ВЫБОР ГОРОДА ВЫЕЗДА -->
+      <div class="address-bar" onclick="cycleDepartureCity()">
         <div>
-          <div class="bot-name">ШаурХан • Доставка и Предзаказ <span class="verified-icon">✔</span></div>
-          <div class="bot-status">● Бот в мессенджере MAX</div>
+          <span>🚌 Город выезда: </span>
+          <strong id="departureCityText">Стерлитамак (ул. Мира, 1Б)</strong>
         </div>
+        <span class="eta-badge">Изменить ▾</span>
       </div>
+    </header>
 
-      <div class="bot-chat-window" id="botChatWindow">
-        <div class="chat-msg bot">
-          <strong>Салям! Добро пожаловать в «ШаурХан» 🌯🔥</strong><br><br>
-          Заказывайте фирменную шаурму (<i>ШаурХан Стандарт, ГринХан, РедХан, БлэкХан</i>), <i>Пир Хана</i>, <i>Питу с креветкой</i>, сочные бургеры и хот-доги прямо в мессенджере <b>MAX</b> без скачивания лишних приложений!
-          <br><br>
-          🎁 Вам начислено <b>350 приветственных бонусов</b> (1 бонус = 1 ₽).
-          <div class="bot-inline-btns">
-            <button class="bot-inline-btn" onclick="focusMiniApp()">🌯 Открыть меню Mini App (34 блюда)</button>
-            <button class="bot-inline-btn" onclick="triggerQuickRepeat()">🔁 Повторить любимый заказ (394 ₽)</button>
-            <button class="bot-inline-btn" onclick="triggerPreorderScenario()">⏱ Заказать к приходу за 15 мин</button>
-          </div>
-          <div class="chat-msg-time">19:20</div>
-        </div>
+    <!-- КАРТОЧКА АКТИВНОЙ БРОНИ -->
+    <div class="tracker-box" id="liveBookingTracker">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong style="font-size:13px; color:#34D399;" id="trackerTitle">🎫 Бронь #BG-204 подтверждена</strong>
+        <span style="font-size:10.5px; background:rgba(16,185,129,0.2); color:#34D399; padding:2px 8px; border-radius:6px;">Место закреплено</span>
       </div>
-    </section>
-
-    <!-- COLUMN 2: INTERACTIVE MAX MINI APP PHONE MOCKUP -->
-    <section class="phone-frame" id="phoneFrame">
-      <!-- MAX WebView Top Bar -->
-      <div class="max-webview-bar">
-        <div class="max-webview-left">
-          <button class="max-close-btn" onclick="resetView()">Закрыть</button>
-        </div>
-        <div class="max-webview-title">
-          <strong>Шаурхан • Халяль-бистро</strong>
-          <span>MAX Mini App • shaurkhan.ru</span>
-        </div>
-        <div class="max-menu-dots">•••</div>
+      <div style="font-size:12px; color:var(--text-muted); line-height:1.4;" id="trackerDetails">
+        Памятка туриста: возьмите удобную обувь, ветровку и термос. Координатор «Башгид» свяжется с вами накануне выезда!
       </div>
+    </div>
 
-      <!-- Scrollable Mini App View -->
-      <div class="miniapp-scroll" id="miniappScroll">
-
-        <!-- Brand & Loyalty Header -->
-        <div class="shaurkhan-header">
-          <div class="brand-row">
-            <div class="brand-logo-wrap">
-              <div class="brand-emblem" style="background:#1A1D27; overflow:hidden; padding:2px; border:1px solid rgba(255,90,31,0.4);">
-                <img src="https://img-api.yumapos.ru/image/crop/original/d013fb7a-fab4-8472-4fb6-fed857bf00cb.png" alt="ШаурХан" style="width:100%; height:100%; object-fit:contain;" />
-              </div>
-              <div class="brand-text">
-                <h1>ШАУРХАН <span class="halal-pill">100% ХАЛЯЛЬ</span></h1>
-                <p>shaurkhan.ru • Доставка и самовывоз</p>
-              </div>
-            </div>
-            <div class="loyalty-chip" onclick="showLoyaltyToast()">
-              <span class="pts" id="bonusBalanceDisplay">👑 350 ₽</span>
-              <span class="lbl">Кешбэк 5%</span>
-            </div>
-          </div>
-
-          <!-- Delivery / Pickup Toggle -->
-          <div class="fulfillment-switch">
-            <button class="fulfill-btn active" id="btnDelivery" onclick="setFulfillment('delivery')">🛵 Доставка</button>
-            <button class="fulfill-btn" id="btnPickup" onclick="setFulfillment('pickup')">🏃 Самовывоз (-10%)</button>
-          </div>
-
-          <!-- Address / Branch Selector -->
-          <div class="address-bar" onclick="cycleBranchOrAddress()">
-            <div class="address-bar-left">
-              <span id="locationIcon">📍</span>
-              <span id="locationText">Уфа, пр. Октября, 46 (Доставка)</span>
-            </div>
-            <span class="eta-badge" id="etaText">~35 мин ▾</span>
-          </div>
-        </div>
-
-        <!-- Live Order Tracker (Appears after checkout) -->
-        <div class="tracker-box" id="liveOrderTracker">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size:12.5px; color:#34D399;" id="trackerTitle">✅ Заказ #SH-409 передан на кухню</strong>
-            <span style="font-size:11px; color:var(--text-muted);" id="trackerEta">Готовность ~15 мин</span>
-          </div>
-          <div class="tracker-steps">
-            <div class="t-step done" id="tStep1">● Принят</div>
-            <div class="t-step done" id="tStep2">● Готовится</div>
-            <div class="t-step" id="tStep3">○ Упаковка</div>
-            <div class="t-step" id="tStep4">○ Выдача</div>
-          </div>
-        </div>
-
-        <!-- Real Promo Banners from shaurkhan.ru + Scenario Cards -->
-        <div class="stories-row">
-          <div class="story-card" onclick="applyComboPromo()" style="min-width:210px; padding:0; border:1px solid rgba(255,90,31,0.45);">
-            <img src="https://img-api.yumapos.ru/image/crop/1600x500/c2a596c5-fe11-adfa-e7dd-25ea33ead15d.jpe" alt="Акция ШаурХан" style="width:100%; height:100%; object-fit:cover;" />
-          </div>
-          <div class="story-card" onclick="selectCategory('Пир Хана', null)" style="min-width:210px; padding:0; border:1px solid rgba(255,184,0,0.45);">
-            <img src="https://img-api.yumapos.ru/image/crop/1600x500/0267036a-b609-febd-e69c-3c0fac0e5cf4.jpe" alt="Баннер ШаурХан" style="width:100%; height:100%; object-fit:cover;" />
-          </div>
-          <div class="story-card s-repeat" onclick="triggerQuickRepeat()">
-            <span class="story-tag">⚡ В 1 клик</span>
-            <div class="story-title">Повторить ваш прошлый заказ</div>
-          </div>
-          <div class="story-card s-preorder" onclick="triggerPreorderScenario()">
-            <span class="story-tag">⏱ Без очереди</span>
-            <div class="story-title">Предзаказ ко времени за 15 минут</div>
-          </div>
-        </div>
-
-        <!-- Search input -->
-        <div class="search-wrap">
-          <input type="text" class="search-input" id="searchInput" placeholder="🔎 Найти ГринХан, БлэкХан, Пир Хана, креветки..." oninput="renderCatalog()" />
-        </div>
-
-        <!-- Sticky Category Chips with Real Category Icons from shaurkhan.ru -->
-        <div class="categories-sticky" id="categoryBar">
-          <button class="cat-chip active" onclick="selectCategory('all', this)">🔥 Все (34)</button>
-          <button class="cat-chip" onclick="selectCategory('Шаурма', this)" style="display:inline-flex;align-items:center;gap:6px;">
-            <img src="https://img-api.yumapos.ru/image/crop/512x512/7749d32d-43b8-e71b-4cd5-febb7a99e4af.jpe" style="width:18px;height:18px;border-radius:50%;object-fit:cover;" /> Шаурма
-          </button>
-          <button class="cat-chip" onclick="selectCategory('Бургеры', this)" style="display:inline-flex;align-items:center;gap:6px;">
-            <img src="https://img-api.yumapos.ru/image/crop/512x512/f9e5d9d9-566d-d509-5506-324eeda7ec90.jpe" style="width:18px;height:18px;border-radius:50%;object-fit:cover;" /> Бургеры
-          </button>
-          <button class="cat-chip" onclick="selectCategory('Пир Хана', this)" style="display:inline-flex;align-items:center;gap:6px;">
-            <img src="https://img-api.yumapos.ru/image/crop/512x512/ed1789a2-67df-20f9-0646-a245e9363529.jpe" style="width:18px;height:18px;border-radius:50%;object-fit:cover;" /> Пир Хана
-          </button>
-          <button class="cat-chip" onclick="selectCategory('Пита с креветкой', this)" style="display:inline-flex;align-items:center;gap:6px;">
-            <img src="https://img-api.yumapos.ru/image/crop/512x512/304c1a8e-9b80-11be-0fe3-526e91e2824b.jpe" style="width:18px;height:18px;border-radius:50%;object-fit:cover;" /> Пита с креветкой
-          </button>
-          <button class="cat-chip" onclick="selectCategory('Хот-дог', this)" style="display:inline-flex;align-items:center;gap:6px;">
-            <img src="https://img-api.yumapos.ru/image/crop/512x512/3188340f-c7ba-2734-a6e0-3ec5df292bf6.jpe" style="width:18px;height:18px;border-radius:50%;object-fit:cover;" /> Хот-дог
-          </button>
-          <button class="cat-chip" onclick="selectCategory('Закуски', this)" style="display:inline-flex;align-items:center;gap:6px;">
-            <img src="https://img-api.yumapos.ru/image/crop/512x512/52e2e2e8-b84a-f5f4-cd74-9d8c23c13927.jpe" style="width:18px;height:18px;border-radius:50%;object-fit:cover;" /> Закуски
-          </button>
-          <button class="cat-chip" onclick="selectCategory('Салаты', this)" style="display:inline-flex;align-items:center;gap:6px;">
-            <img src="https://img-api.yumapos.ru/image/crop/512x512/d1e3725a-2c2f-dba7-58af-520175f6f648.jpe" style="width:18px;height:18px;border-radius:50%;object-fit:cover;" /> Салаты
-          </button>
-          <button class="cat-chip" onclick="selectCategory('Напитки', this)" style="display:inline-flex;align-items:center;gap:6px;">
-            <img src="https://img-api.yumapos.ru/image/crop/512x512/4c8d1729-7be0-a15c-aa3a-d97a5aff3358.jpe" style="width:18px;height:18px;border-radius:50%;object-fit:cover;" /> Напитки
-          </button>
-          <button class="cat-chip" onclick="selectCategory('Соусы', this)" style="display:inline-flex;align-items:center;gap:6px;">
-            <img src="https://img-api.yumapos.ru/image/crop/512x512/7c43f070-98c5-5016-7c6e-7a6e57e1deab.jpe" style="width:18px;height:18px;border-radius:50%;object-fit:cover;" /> Соусы
-          </button>
-        </div>
-
-        <!-- Product Catalog Grid -->
-        <div class="catalog-section">
-          <div class="section-heading">
-            <span id="currentCatTitle" style="font-size:15px; color:#fff; font-weight:800;">Популярное в «Шаурхан»</span>
-            <span id="itemsCountLabel">12 блюд</span>
-          </div>
-          <div class="products-grid" id="productsGrid"></div>
-        </div>
-
+    <!-- БЫСТРЫЕ ИСТОРИИ -->
+    <div class="stories-row">
+      <div class="story-card" onclick="openQuizModal()" style="background:linear-gradient(135deg,#059669,#047857);">
+        <span class="story-tag">🧭 Подбор за 30 сек</span>
+        <div class="story-title">Подобрать тур на выходные</div>
       </div>
-
-      <!-- Floating Cart Bar -->
-      <div class="floating-cart-bar" id="floatingCartBar" onclick="openCartSheet()">
-        <div class="cart-bar-left">
-          <span class="cart-count-pill" id="cartCountBadge">0</span>
-          <span>Корзина • Оформить</span>
-        </div>
-        <div class="cart-bar-price" id="cartTotalBadge">0 ₽ →</div>
+      <div class="story-card" onclick="openBookingModal(1)" style="background:linear-gradient(135deg,#D97706,#B45309);">
+        <span class="story-tag">🔥 Осталось 4 места</span>
+        <div class="story-title">Рассвет на Айгире в эту субботу</div>
       </div>
-
-      <!-- Bottom Navigation -->
-      <nav class="miniapp-tabbar">
-        <button class="tab-item active" onclick="switchTab('menu', this)">
-          <span class="tab-icon">🌯</span>
-          <span>Меню</span>
-        </button>
-        <button class="tab-item" onclick="triggerPreorderScenario()">
-          <span class="tab-icon">⏱</span>
-          <span>Ко времени</span>
-        </button>
-        <button class="tab-item" onclick="openCartSheet()">
-          <span class="tab-icon">🛒</span>
-          <span>Корзина</span>
-        </button>
-        <button class="tab-item" onclick="showLoyaltyToast()">
-          <span class="tab-icon">👑</span>
-          <span>Бонусы (350)</span>
-        </button>
-      </nav>
-
-      <!-- PRODUCT CUSTOMIZATION SHEET -->
-      <div class="sheet-backdrop" id="productModalBackdrop" onclick="closeProductModal(event)">
-        <div class="bottom-sheet" onclick="event.stopPropagation()">
-          <div class="sheet-handle"></div>
-          <div id="productModalContent"></div>
-        </div>
+      <div class="story-card" onclick="selectCategory('Многодневные', null)" style="background:linear-gradient(135deg,#4F46E5,#3730A3);">
+        <span class="story-tag">🏕 Экспедиции</span>
+        <div class="story-title">Многодневные туры по Башкирии</div>
       </div>
+    </div>
 
-      <!-- CART & CHECKOUT SHEET -->
-      <div class="sheet-backdrop" id="cartModalBackdrop" onclick="closeCartSheet(event)">
-        <div class="bottom-sheet" onclick="event.stopPropagation()">
-          <div class="sheet-handle"></div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <h3 style="font-size:16px; font-weight:800;">🛒 Ваш заказ в «Шаурхан»</h3>
-            <button onclick="clearCart()" style="background:none; border:none; color:var(--text-muted); font-size:12px; cursor:pointer;">Очистить</button>
-          </div>
+    <!-- ПОИСК -->
+    <div class="search-wrap">
+      <input type="text" class="search-input" id="searchInput" placeholder="🔎 Найти Айгир, Торатау, Шульган-Таш, Мурадымовское..." oninput="renderTours()" />
+    </div>
 
-          <div id="cartItemsContainer"></div>
+    <!-- ФИЛЬТРЫ КАТЕГОРИЙ -->
+    <div class="categories-sticky">
+      <button class="cat-chip active" onclick="selectCategory('all', this)">📅 Все туры (10)</button>
+      <button class="cat-chip" onclick="selectCategory('Однодневные', this)">⛰ Однодневные (7)</button>
+      <button class="cat-chip" onclick="selectCategory('Многодневные', this)">🏕 Многодневные (2)</button>
+      <button class="cat-chip" onclick="selectCategory('Релакс и Семья', this)">♨️ Источники и Семья (1)</button>
+    </div>
 
-          <!-- Pre-order Time Selection -->
-          <div class="option-group-title">Время получения</div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:10px;">
-            <button class="fulfill-btn active" id="timeAsapBtn" style="background:var(--bg-surface-2); border:1px solid var(--brand-orange); color:#fff;" onclick="selectOrderTime('Как можно скорее (~25-35 мин)', this)">⚡ Как можно скорее</button>
-            <button class="fulfill-btn" id="timeSlotBtn" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle);" onclick="selectOrderTime('Ко времени (через 15 мин без очереди)', this)">⏱ Через 15 мин</button>
-          </div>
-
-          <!-- Bonus toggle -->
-          <label class="addon-row" style="border:1px solid rgba(255, 184, 0, 0.35);">
-            <div>
-              <strong style="color:var(--brand-gold);">👑 Списать 100 бонусов Шаурхан</strong>
-              <div style="font-size:10.5px; color:var(--text-muted);">Доступно 350 баллов лояльности в MAX</div>
-            </div>
-            <input type="checkbox" id="useBonusCheckbox" onchange="updateCartTotals()" checked />
-          </label>
-
-          <!-- Payment Method (No-Payment Demo Mode for Client Presentation) -->
-          <div class="option-group-title">Способ оплаты (Презентационный режим)</div>
-          <label class="addon-row" style="border:1px solid rgba(16, 185, 129, 0.45);">
-            <span>🧪 <b>Тестовый заказ (Без списания денег)</b></span>
-            <input type="radio" name="payMethod" value="Тест (без оплаты)" checked />
-          </label>
-          <label class="addon-row">
-            <span>💠 СБП • Система быстрых платежей (имитация)</span>
-            <input type="radio" name="payMethod" value="СБП (демо)" />
-          </label>
-          <label class="addon-row">
-            <span>💳 Оплата при получении на кассе</span>
-            <input type="radio" name="payMethod" value="При получении" />
-          </label>
-
-          <!-- Summary -->
-          <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-subtle); font-size:12.5px; display:flex; flex-direction:column; gap:5px;">
-            <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
-              <span>Сумма блюд:</span>
-              <span id="checkoutSubtotal">0 ₽</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; color:var(--brand-gold);">
-              <span>Скидка бонусами MAX:</span>
-              <span id="checkoutDiscount">-0 ₽</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:800; color:#fff; margin-top:4px;">
-              <span>Итого (демо-расчёт):</span>
-              <span id="checkoutFinalTotal">0 ₽</span>
-            </div>
-          </div>
-
-          <button class="primary-action-btn" onclick="submitOrderToMax()">✅ Оформить демо-заказ (Без оплаты)</button>
-        </div>
+    <!-- ВИТРИНА 10 ТУРОВ -->
+    <main class="catalog-section">
+      <div class="section-heading">
+        <span id="currentCatTitle">Ближайшие выезды «Башгид»</span>
+        <span id="itemsCountLabel" style="font-size:11.5px; color:var(--text-muted);">10 туров</span>
       </div>
+      <div class="products-grid" id="toursGrid"></div>
+    </main>
 
-    </section>
+  </div>
 
-    <!-- COLUMN 3: SCENARIO ARCHITECTURE & BUSINESS VALUE (maxyapp.ru/#scenarios) -->
-    <section class="panel-card presentation-col-right">
-      <div class="panel-header">
-        <span class="panel-step-tag">Архитектура MAXYapp • #scenarios</span>
-        <span style="font-size: 12px; color: var(--halal-green);">Готово к презентации клиенту</span>
-      </div>
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <nav class="miniapp-tabbar">
+    <button class="tab-item active" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+      <span style="font-size:16px;">📅</span>
+      <span>Расписание</span>
+    </button>
+    <button class="tab-item" onclick="openQuizModal()">
+      <span style="font-size:16px;">🧭</span>
+      <span>Подбор тура</span>
+    </button>
+    <button class="tab-item" onclick="openBookingModal(1)">
+      <span style="font-size:16px;">🎫</span>
+      <span>Бронирование</span>
+    </button>
+    <button class="tab-item" onclick="openLoyaltySheet()">
+      <span style="font-size:16px;">🎒</span>
+      <span>Бонусы (500)</span>
+    </button>
+  </nav>
 
-      <h2 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Как работает магазин «Шаурхан» в мессенджере MAX</h2>
-      <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.45;">
-        Демонстрация сценария <b>«Кафе / Доставка еды и Предзаказ»</b> по стандарту <a href="https://maxyapp.ru/#scenarios" target="_blank" style="color:var(--brand-orange);">maxyapp.ru/#scenarios</a>, адаптированная под ассортимент и бренд <b>shaurkhan.ru</b>:
+  <!-- ШТОРКА БРОНИРОВАНИЯ ТУРА -->
+  <div class="sheet-backdrop" id="bookingModalBackdrop" onclick="closeBookingModal()">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div id="bookingModalContent"></div>
+    </div>
+  </div>
+
+  <!-- ШТОРКА ПОДБОРА ТУРА (КВИЗ) -->
+  <div class="sheet-backdrop" id="quizModalBackdrop" onclick="closeQuizModal()">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <h3 style="font-size:16px; font-weight:800; margin-bottom:6px;">🧭 Подбор тура по Башкирии</h3>
+      <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">Ответьте на 2 вопроса, чтобы подобрать маршрут из расписания «Башгид»:</p>
+
+      <div style="font-size:12px; font-weight:700; color:#34D399; margin-bottom:7px;">1. Какой формат отдыха вам ближе?</div>
+      <label class="addon-row"><input type="radio" name="qWho" value="Однодневные" checked /> 🥾 В горы на 1 день (Айгир, Зилим, Притесы)</label>
+      <label class="addon-row"><input type="radio" name="qWho" value="Релакс и Семья" /> 👨‍👩‍👧 С семьёй и детьми без сложных подъёмов</label>
+      <label class="addon-row"><input type="radio" name="qWho" value="Многодневные" /> 🏕 Большой тур на 4–5 дней (Всё включено)</label>
+
+      <div style="font-size:12px; font-weight:700; color:#34D399; margin:12px 0 7px;">2. Ваш город посадки:</div>
+      <label class="addon-row"><input type="radio" name="qCity" value="0" checked /> 🚌 Стерлитамак (ул. Мира, 1Б)</label>
+      <label class="addon-row"><input type="radio" name="qCity" value="1" /> 🚌 Салават / Ишимбай / Мелеуз</label>
+      <label class="addon-row"><input type="radio" name="qCity" value="4" /> 🚌 Уфа</label>
+
+      <button class="primary-action-btn" onclick="applyQuizResult()">✨ Показать подходящие туры</button>
+    </div>
+  </div>
+
+  <!-- ШТОРКА БОНУСОВ -->
+  <div class="sheet-backdrop" id="loyaltyModalBackdrop" onclick="closeLoyaltySheet()">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <h3 style="font-size:16px; font-weight:800; margin-bottom:6px;">🎒 Клуб путешественников «Башгид»</h3>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.45; margin-bottom:14px;">
+        На вашем бонусном счёте в MAX: <strong style="color:#F59E0B;">500 приветственных бонусов (1 бонус = 1 ₽)</strong>.
       </p>
-
-      <div class="scenario-info-list">
-        <div class="arch-step highlighted" id="archStep1">
-          <div class="arch-step-header">
-            <span class="arch-step-title">1. Витрина и кастомизация блюд (Mini App)</span>
-            <span class="arch-badge">Мгновенный запуск</span>
-          </div>
-          <div class="arch-desc">
-            Открывается за 0.5 сек прямо из чата MAX или по QR-коду на кассе «Шаурхан». Гость выбирает размер шаурмы, добавляет сыр/халапеньо/двойное мясо, переключает «Доставку» или «Самовывоз из филиала в Уфе».
-          </div>
-        </div>
-
-        <div class="arch-step" id="archStep2">
-          <div class="arch-step-header">
-            <span class="arch-step-title">2. Предзаказ ко времени и Повтор в 1 клик</span>
-            <span class="arch-badge">+32% к частоте заказов</span>
-          </div>
-          <div class="arch-desc">
-            Сценарий для постоянных гостей: заказ шаурмы и чая «Карак» за 15 минут до прихода в бистро без ожидания в очереди + кнопка «Повторить любимый заказ».
-          </div>
-        </div>
-
-        <div class="arch-step" id="archStep3">
-          <div class="arch-step-header">
-            <span class="arch-step-title">3. Оплата СБП + Прямая отправка в iiko / R-Keeper</span>
-            <span class="arch-badge">0% комиссии агрегаторов</span>
-          </div>
-          <div class="arch-desc">
-            Заказ оплачивается через СБП внутри MAX, автоматически падает на кухонный экран кассы, а бот присылает гостю пуш-статусы: <i>«Принят» → «Жарится на углях» → «Готов к выдаче»</i>.
-          </div>
-          <div class="integration-pills">
-            <span class="int-pill">🔗 MAX Bridge API</span>
-            <span class="int-pill">🍽 Касса iiko / R-Keeper</span>
-            <span class="int-pill">💠 Оплата СБП</span>
-            <span class="int-pill">👑 Бонусная система</span>
-          </div>
-        </div>
+      <div class="addon-row">
+        <span>🎁 Приветственный бонус за вход в Mini App</span>
+        <strong style="color:#34D399;">+500 ₽</strong>
       </div>
-
-      <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-subtle);">
-        <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">
-          Быстрые демо-действия для показа клиенту:
-        </div>
-        <div class="quick-demo-triggers">
-          <button class="demo-trigger-btn" onclick="applyComboPromo()">🔥 1. Собрать «Ханский Комбо»</button>
-          <button class="demo-trigger-btn" onclick="openProductModal(1)">🧀 2. Кастомизация шаурмы</button>
-          <button class="demo-trigger-btn" onclick="triggerPreorderScenario()">⏱ 3. Сценарий «Самовывоз за 15 мин»</button>
-          <button class="demo-trigger-btn" onclick="simulateFullOrderCycle()">🚀 4. Симулировать оплату и пуш в бот</button>
-        </div>
+      <div class="addon-row">
+        <span>🔄 Кешбэк с каждой поездки «Башгид»</span>
+        <strong style="color:#F59E0B;">5% баллами</strong>
       </div>
-    </section>
-
-  </main>
+      <button class="primary-action-btn" onclick="closeLoyaltySheet()">Выбрать тур и применить 500 ₽</button>
+    </div>
+  </div>
 
   <script src="max-bridge.js"></script>
   <script>
-    // AUTHENTIC SHAURKHAN.RU MENU DATA (34 REAL ITEMS & REAL PHOTOS FROM SHAURKHAN.RU)
-    const MENU_ITEMS = [
+    // 10 РЕАЛЬНЫХ ТУРОВ И ПОДЛИННЫЕ ФОТО С САЙТА BASHGID.COM (bashgid.atomsconnect.com)
+    const TOURS = [
       {
         id: 1,
-        category: 'Шаурма',
-        title: 'ШаурХан Стандарт',
-        desc: 'Та самая классика, к которой хочется возвращаться. Курица, свежие овощи, корейская морковь, картофель фри и любимый зеленый соус — сытно, вкусно и без лишних сомнений.',
-        weight: '460 г',
-        price: 249,
-        badges: [{ text: 'ХИТ', type: 'hit' }],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/b6134b9d-8512-d2a4-b167-91a469fdbd0e.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/b6134b9d-8512-d2a4-b167-91a469fdbd0e.jpe'
+        category: 'Однодневные',
+        title: 'Айгир — жемчужина Южного Урала',
+        date: 'Ближайшая суббота • 05:00 – 22:00',
+        duration: '1 день',
+        seatsLeft: 4,
+        price: 4500,
+        childPrice: 4100,
+        desc: 'Однодневный тур на скалу Зубы Шурале, хребет Караташ (Айгирские скалы), Борисовы печи и горячий обед. Включён трансфер, ж/д билет и сопровождение гида Башгид.',
+        img: 'https://bashgid.atomsconnect.com/images/jatoms/tours/31671-ajgir-zhemchuzhina-yuzhnogo-urala/7d24d5dd02734189a498b228dfff80d3.jpeg'
       },
       {
         id: 2,
-        category: 'Шаурма',
-        title: 'ГринХан',
-        desc: 'Лёгкая, свежая и очень сочная. Курица, хрустящий салат и дуэт соусов Цезарь и зелёного с огурцом и травами — вкус без тяжести, но с удовольствием.',
-        weight: '390 г',
-        price: 249,
-        badges: [{ text: 'ХИТ', type: 'hit' }],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/026547ed-915c-470b-3fcd-eac112281272.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/026547ed-915c-470b-3fcd-eac112281272.jpe'
+        category: 'Однодневные',
+        title: 'Геопарк «Янган-Тау» и Идрисовская пещера',
+        date: 'Воскресенье • 06:30 – 21:30',
+        duration: '1 день',
+        seatsLeft: 6,
+        price: 4800,
+        childPrice: 4400,
+        desc: 'Однодневный тур в Салаватский район по геопарку ЮНЕСКО «Янган-Тау»: легендарная Идрисовская пещера над рекой Юрюзань, источник Кургазак и Лимоновский гребень.',
+        img: 'https://bashgid.atomsconnect.com/images/jatoms/tours/31844-geopark-yangan-tau-i-idrisovskaya-peshchera/9852c3a1e72c4095809776d80aa3dff6.jpeg'
       },
       {
         id: 3,
-        category: 'Шаурма',
-        title: 'РедХан',
-        desc: 'Яркая шаурма с характером. Нежная курица, сладковато-пикантный свекольный соус, маринованный лук и хрустящий картофель пай — мощное сочетание.',
-        weight: '390 г',
-        price: 249,
-        badges: [{ text: 'ФИРМЕННАЯ', type: 'new' }],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/3fcb79c0-8867-ee69-aa5e-0a4f674a5d67.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/3fcb79c0-8867-ee69-aa5e-0a4f674a5d67.jpe'
+        category: 'Однодневные',
+        title: 'Гумеровское ущелье и гора Бужа-Тау',
+        date: 'Суббота • 08:30 – 18:00',
+        duration: '1 день',
+        seatsLeft: 8,
+        price: 3000,
+        childPrice: 2700,
+        desc: 'Путешествие в геопарк «Торатау» (Ишимбайский район): живописное Гумеровское ущелье, восхождение на гору Бужа-Тау с панорамой на реку Зиган и пикник.',
+        img: 'https://bashgid.atomsconnect.com/images/jatoms/tours/31968-gumerovskoe-ushchele-gora-buzha-tau/6029b45f556d47b6bd186aefc4111a62.jpeg'
       },
       {
         id: 4,
-        category: 'Шаурма',
-        title: 'БлэкХан',
-        desc: 'Для тех, кто любит поострее и поярче. Сочный фарш, фасоль, кукуруза, халапеньо и соус шрирача — шаурма с огнём, насыщением и настоящим вау-вкусом, очень по-мексикански.',
-        weight: '350 г',
-        price: 299,
-        badges: [{ text: 'ОСТРАЯ 🌶', type: 'spicy' }],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/4e3e9f36-1e9f-793e-cc94-8b8f7aebe365.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/4e3e9f36-1e9f-793e-cc94-8b8f7aebe365.jpe'
+        category: 'Однодневные',
+        title: 'Геопарк «Торатау»: скалы Уклы-Кая и Акташ',
+        date: 'Воскресенье • 08:00 – 18:30',
+        duration: '1 день',
+        seatsLeft: 5,
+        price: 3200,
+        childPrice: 2900,
+        desc: 'Однодневный тур в Гафурийский район по главным локациям геопарка «Торатау»: величественные скалы Уклы-Кая и Акташ над рекой Зилим.',
+        img: 'https://bashgid.atomsconnect.com/images/jatoms/tours/31720-skaly-ukly-kaya-i-aktash/e6ab1963d3324a74ad6d5daa05496272.jpeg'
       },
       {
         id: 5,
-        category: 'Бургеры',
-        title: 'Бургер Говядина',
-        desc: 'Сочная говяжья котлета, сыр, свежие овощи и два ярких соуса — кетчуп и барбекю — создают мощный вкус, от которого сложно оторваться.',
-        weight: '270 г',
-        price: 299,
-        badges: [{ text: 'ХИТ', type: 'hit' }],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/bfd27417-2e67-37db-7f58-01d1c6b839ba.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/bfd27417-2e67-37db-7f58-01d1c6b839ba.jpe'
+        category: 'Однодневные',
+        title: 'Башкирская Рица: Красный Ключ и «Святые кустики»',
+        date: 'Суббота • 07:00 – 21:00',
+        duration: '1 день',
+        seatsLeft: 5,
+        price: 3700,
+        childPrice: 3400,
+        desc: 'Самый мощный водный источник России «Красный Ключ» с бирюзовой водой, Свято-Георгиевский монастырь «Святые кустики» и Павловское водохранилище.',
+        img: 'https://bashgid.atomsconnect.com/images/jatoms/tours/31842-bashkirskaya-ritsa-krasnyj-klyuch-i-monastyr-svyatye-kustiki/587d1b33023049e4be4a47d315a562ff.jpeg'
       },
       {
         id: 6,
-        category: 'Бургеры',
-        title: 'Бургер Курица',
-        desc: 'Мягкая булка, сочная куриная котлета, расплавленный сыр, хрустящий салат, фирменный соус Техас и аппетитный хрустящий лук фри.',
-        weight: '295 г',
-        price: 249,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/ba292cfa-d5e2-b5a0-69dc-b1077c9a1108.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/ba292cfa-d5e2-b5a0-69dc-b1077c9a1108.jpe'
+        category: 'Однодневные',
+        title: 'Конный тур к скале Уклы-Кая',
+        date: 'Суббота • 08:00 – 19:00',
+        duration: '1 день',
+        seatsLeft: 4,
+        price: 7500,
+        childPrice: 6900,
+        desc: 'Конная прогулка в деревне Имендяшево (Гафурийский район) вдоль реки Зилим к подножию отвесной скалы Уклы-Кая с национальным башкирским обедом.',
+        img: 'https://bashgid.atomsconnect.com/images/jatoms/tours/31855-konnyj-tur-k-skale-ukly-kaya/ceabfd4f090d4288bd18d6cdf07e2898.jpeg'
       },
       {
         id: 7,
-        category: 'Пир Хана',
-        title: 'Пир Хана',
-        desc: 'Больше начинки, больше вкуса, больше удовольствия. Курица, свежие овощи, два вида огурцов, картофель и соусы в пите — удобно есть и приятно делиться.',
-        weight: '335 г',
-        price: 359,
-        badges: [{ text: 'ФИРМЕННОЕ', type: 'hit' }],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/ed1789a2-67df-20f9-0646-a245e9363529.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/ed1789a2-67df-20f9-0646-a245e9363529.jpe'
+        category: 'Однодневные',
+        title: 'Оренбург и «Енотий рай»',
+        date: 'Воскресенье • 07:00 – 21:30',
+        duration: '1 день',
+        seatsLeft: 7,
+        price: 5000,
+        childPrice: 4600,
+        desc: 'Купеческая архитектура степной столицы, пешеходный мост из Европы в Азию через реку Урал, музей пухового платка и интерактивный парк «Енотий рай».',
+        img: 'https://bashgid.atomsconnect.com/images/jatoms/tours/31881-orenburg-i-enotij-raj/dc2c585efd0c48259fa99dff465f89ee.jpeg'
       },
       {
         id: 8,
-        category: 'Пита с креветкой',
-        title: 'Пита с креветкой',
-        desc: 'Лёгкий, стильный и очень вкусный вариант. Сочные креветки, свежие овощи, сыр и нежный соус Цезарь в мягкой пите.',
-        weight: '280 г',
-        price: 299,
-        badges: [{ text: 'ХИТ', type: 'hit' }],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/304c1a8e-9b80-11be-0fe3-526e91e2824b.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/304c1a8e-9b80-11be-0fe3-526e91e2824b.jpe'
+        category: 'Релакс и Семья',
+        title: 'Банный тур на Голубое озеро (Зянгяр-Куль)',
+        date: 'Воскресенье • 09:00 – 18:00',
+        duration: '1 день',
+        seatsLeft: 6,
+        price: 2900,
+        childPrice: 2600,
+        desc: 'Отдых на знаменитом незамерзающем Голубом озере с изумрудной водой в Кармаскалинском районе, жаркая баня на дровах и травяной чай.',
+        img: 'https://bashgid.atomsconnect.com/images/jatoms/tours/31715-bannyj-tur-na-goluboe-ozero/121e3c3df9034a179050bd4b456a8c8f.jpeg'
       },
       {
         id: 9,
-        category: 'Хот-дог',
-        title: 'Хот-дог говядина',
-        desc: 'Мягкая пшеничная булка с золотистой корочкой, мощная и сочная говяжья сосиска, хрустящий жареный лук, пикантные свежие огурчики и авторский соус.',
-        weight: '210 г',
-        price: 299,
-        badges: [{ text: 'ВЫБОР КОЧЕВНИКА', type: 'new' }],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/64c276e1-6632-5abd-b015-0db5a3e845ec.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/64c276e1-6632-5abd-b015-0db5a3e845ec.jpe'
+        category: 'Многодневные',
+        title: '«Зилим» — сердце Башкирии (5 дней)',
+        date: 'Сборный тур • 5 дней / 4 ночи',
+        duration: '5 дней',
+        seatsLeft: 3,
+        price: 59000,
+        childPrice: 54000,
+        desc: 'Река Зилим, отвесная скала Мамбет, сплав, квадроциклы, кони, баня, пихтовый чан, живая музыка у костра и натуральная кухня в деревне Толпарово.',
+        img: 'https://bashgid.atomsconnect.com/images/jatoms/tours/49837-zilim-serdtse-bashkirii/80aeb8a1d3cd4230bef34b4befd4be0b.jpeg'
       },
       {
         id: 10,
-        category: 'Хот-дог',
-        title: 'Хот-дог курица',
-        desc: 'Горячая булка, сочная куриная сосиска, свежие овощи, сладковатый барбекю-соус и хрустящий жареный лук. Берёшь один — и хочется второй.',
-        weight: '200 г',
-        price: 199,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/f5958802-5d9f-5a72-cda1-6a601b48191c.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/512x512/f5958802-5d9f-5a72-cda1-6a601b48191c.jpe'
-      },
-      {
-        id: 11,
-        category: 'Закуски',
-        title: 'Картофель фри',
-        desc: 'Золотистая, хрустящая снаружи и мягкая внутри. Крупные брусочки, зажаренные до идеальной корочки. Бери к шаурме или просто так.',
-        weight: '100 г',
-        price: 119,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/ac086755-10f2-b56f-9349-819f3047b382.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/ac086755-10f2-b56f-9349-819f3047b382.jpe'
-      },
-      {
-        id: 12,
-        category: 'Закуски',
-        title: 'Луковые кольца',
-        desc: 'Сочные колечки лука в золотистой хрустящей панировке, обжаренные до аппетитной корочки. Особенно вкусны с соусом!',
-        weight: '90 г',
-        price: 199,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/689ba3a3-01e6-8f59-7baf-cf93e1720317.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/689ba3a3-01e6-8f59-7baf-cf93e1720317.jpe'
-      },
-      {
-        id: 13,
-        category: 'Закуски',
-        title: 'Картофель по-деревенски',
-        desc: 'Золотистые снаружи, мягкие внутри дольки с аппетитным ароматом специй. Любимая классика к основному заказу.',
-        weight: '140 г',
-        price: 129,
-        badges: [{ text: 'ХИТ', type: 'hit' }],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/d112180f-9337-66c9-fb26-1b67820c21cd.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/d112180f-9337-66c9-fb26-1b67820c21cd.jpe'
-      },
-      {
-        id: 14,
-        category: 'Закуски',
-        title: 'Наггетсы 6 шт',
-        desc: 'Сочные внутри, с румяной хрустящей корочкой снаружи — тот самый вариант, который любят и взрослые, и дети.',
-        weight: '150 г',
-        price: 175,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/6f2de703-c77b-1e2d-79a1-f3c788e1607d.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/6f2de703-c77b-1e2d-79a1-f3c788e1607d.jpe'
-      },
-      {
-        id: 15,
-        category: 'Салаты',
-        title: 'Ханский Цезарь',
-        desc: 'Классика, которая всегда в топе. Нежная курица, свежий салат, хрустящие сухари, сыр и фирменный соус Цезарь.',
-        weight: '162 г',
-        price: 199,
-        badges: [{ text: 'ТОП', type: 'hit' }],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/7c7ace27-8116-d550-c2ef-e8dd1801afe8.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/7c7ace27-8116-d550-c2ef-e8dd1801afe8.jpe'
-      },
-      {
-        id: 16,
-        category: 'Салаты',
-        title: 'Греческий',
-        desc: 'Свежие овощи, фета, оливки и аромат орегано — яркий, лёгкий и вкусный выбор без лишнего.',
-        weight: '152 г',
-        price: 149,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/0623d7ae-8447-d11b-f4e3-8f20099ce9a8.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/0623d7ae-8447-d11b-f4e3-8f20099ce9a8.jpe'
-      },
-      {
-        id: 17,
-        category: 'Салаты',
-        title: 'Хруст Хана',
-        desc: 'Хрустящая капуста с болгарским перцем, сочная морковь и нежный сливочно-горчичный соус — свежий акцент в заказ.',
-        weight: '150 г',
-        price: 119,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/a989a17b-87da-f302-388f-d3b1aef32248.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/a989a17b-87da-f302-388f-d3b1aef32248.jpe'
-      },
-      {
-        id: 18,
-        category: 'Напитки',
-        title: 'Липтон Персик',
-        desc: 'Освежающий холодный чай Lipton со вкусом спелого персика.',
-        weight: '0.5 л',
-        price: 145,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/03141bf9-152d-c258-aef8-32c40d2fedfc.jpe'
-      },
-      {
-        id: 19,
-        category: 'Напитки',
-        title: 'Липтон Зеленый чай',
-        desc: 'Освежающий холодный зеленый чай Lipton.',
-        weight: '0.5 л',
-        price: 145,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/4f866634-3915-bbaa-eba3-94e0a8182bc6.jpe'
-      },
-      {
-        id: 20,
-        category: 'Напитки',
-        title: 'Липтон Лимон',
-        desc: 'Холодный чай Lipton с ярким вкусом лимона.',
-        weight: '0.5 л',
-        price: 145,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/4c8d1729-7be0-a15c-aa3a-d97a5aff3358.jpe'
-      },
-      {
-        id: 21,
-        category: 'Напитки',
-        title: 'Кола 0,5',
-        desc: 'Классическая охлажденная Кола к шаурме и бургерам.',
-        weight: '0.5 л',
-        price: 145,
-        badges: [{ text: 'ХИТ', type: 'hit' }],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/4a26da07-53b9-f0ad-accc-146b38a81657.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/4a26da07-53b9-f0ad-accc-146b38a81657.jpe'
-      },
-      {
-        id: 22,
-        category: 'Напитки',
-        title: 'Кола 0,3',
-        desc: 'Охлажденная Кола в компактном формате 0.33 л.',
-        weight: '0.33 л',
-        price: 125,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/62cb1dd8-c403-8f2f-f8a8-959c1f2e3f85.jpe'
-      },
-      {
-        id: 23,
-        category: 'Напитки',
-        title: 'Фрусти апельсин 0,5',
-        desc: 'Яркий апельсиновый газированный напиток 0.5 л.',
-        weight: '0.5 л',
-        price: 145,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/ac8a650d-3bc2-6e5f-5e08-5541ccbb26ac.jpe'
-      },
-      {
-        id: 24,
-        category: 'Напитки',
-        title: 'Фрусти апельсин 0,3',
-        desc: 'Яркий апельсиновый газированный напиток 0.33 л.',
-        weight: '0.33 л',
-        price: 125,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/eb41cf41-1457-866b-f62e-08f4bd5c34f3.jpe'
-      },
-      {
-        id: 25,
-        category: 'Напитки',
-        title: 'Адреналин 0.5',
-        desc: 'Энергетический напиток Adrenaline Rush 0.449 л.',
-        weight: '0.449 л',
-        price: 145,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/5868f69d-2973-6ff7-0965-75c7c30ccd07.jpe'
-      },
-      {
-        id: 26,
-        category: 'Напитки',
-        title: 'Адреналин 0,3',
-        desc: 'Энергетический напиток Adrenaline Rush 0.33 л.',
-        weight: '0.33 л',
-        price: 125,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/f24ba96d-f318-e024-b075-891255226afa.jpe'
-      },
-      {
-        id: 27,
-        category: 'Напитки',
-        title: 'Адреналин 0,2',
-        desc: 'Энергетический напиток Adrenaline Rush 0.25 л.',
-        weight: '0.25 л',
-        price: 115,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/5868f69d-2973-6ff7-0965-75c7c30ccd07.jpe'
-      },
-      {
-        id: 28,
-        category: 'Напитки',
-        title: 'Вода б/г',
-        desc: 'Питьевая негазированная вода 0.5 л.',
-        weight: '0.5 л',
-        price: 125,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/f2e9ebfb-899b-85fd-4ad0-e3802e25ee0f.jpe'
-      },
-      {
-        id: 29,
-        category: 'Напитки',
-        title: 'Вода с/г',
-        desc: 'Питьевая газированная вода 0.5 л.',
-        weight: '0.5 л',
-        price: 125,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/6b17c2bd-e3f4-7f27-6f65-4b18d3808604.jpe'
-      },
-      {
-        id: 30,
-        category: 'Соусы',
-        title: 'Соус Сырный',
-        desc: 'Густой и нежный сырный соус к картофелю, наггетсам и шаурме.',
-        weight: '30 г',
-        price: 49,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/7168ad67-7e3b-5d3c-52ea-01df3c85fda8.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/7168ad67-7e3b-5d3c-52ea-01df3c85fda8.jpe'
-      },
-      {
-        id: 31,
-        category: 'Соусы',
-        title: 'Соус Цезарь',
-        desc: 'Фирменный соус Цезарь.',
-        weight: '30 г',
-        price: 49,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/7c43f070-98c5-5016-7c6e-7a6e57e1deab.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/7c43f070-98c5-5016-7c6e-7a6e57e1deab.jpe'
-      },
-      {
-        id: 32,
-        category: 'Соусы',
-        title: 'Соус Зеленый с огурцом',
-        desc: 'Фирменный зеленый соус ШаурХан с огурцом и травами.',
-        weight: '30 г',
-        price: 49,
-        badges: [{ text: 'ФИРМЕННЫЙ', type: 'new' }],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/33e76a2e-f193-4182-6952-25f5422cb7fd.jpe'
-      },
-      {
-        id: 33,
-        category: 'Соусы',
-        title: 'Соус Свекольный',
-        desc: 'Авторский сладковато-пикантный свекольный соус как в шаурме РедХан.',
-        weight: '30 г',
-        price: 49,
-        badges: [{ text: 'АВТОРСКИЙ', type: 'new' }],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/eadb4fb9-6a2b-d2f5-c43f-8809fb9b6ea3.jpe'
-      },
-      {
-        id: 34,
-        category: 'Соусы',
-        title: 'Соус Техас',
-        desc: 'Пикантный соус Техас с дымком.',
-        weight: '30 г',
-        price: 49,
-        badges: [],
-        img: 'https://img-api.yumapos.ru/image/crop/512x512/1d3db688-9179-f7a1-6a0d-14117d53c74d.jpe',
-        modalImg: 'https://img-api.yumapos.ru/image/crop/1600x1600/1d3db688-9179-f7a1-6a0d-14117d53c74d.jpe'
+        category: 'Многодневные',
+        title: 'Башкирский «сок» (Главные красоты за 5 дней)',
+        date: 'Сборный тур • 5 дней / 4 ночи',
+        duration: '5 дней',
+        seatsLeft: 4,
+        price: 70800,
+        childPrice: 65000,
+        desc: 'Главные жемчужины Башкирии: Инзер, Арский камень, пещера Шульган-Таш, геопарк Торатау, Красноусольские источники и национальная гастрономия.',
+        img: 'https://bashgid.atomsconnect.com/images/jatoms/tours/41696-bashkirskij-sok/909672735315465a892fccd4f625b923.jpeg'
       }
     ];
 
-    const CATEGORY_NAMES = {
-      all: 'Все меню «ШаурХан» (shaurkhan.ru)',
-      'Шаурма': '🌯 Фирменная Шаурма',
-      'Бургеры': '🍔 Сочные Бургеры',
-      'Пир Хана': '🥙 Пир Хана',
-      'Пита с креветкой': '🍤 Пита с креветкой',
-      'Хот-дог': '🌭 Хот-доги',
-      'Закуски': '🍟 Горячие закуски',
-      'Салаты': '🥗 Свежие салаты',
-      'Напитки': '🥤 Прохладительные напитки',
-      'Соусы': '🥣 Фирменные соусы'
-    };
-
-    const PICKUP_BRANCHES = [
-      'Уфа, пр. Октября, 46 (Самовывоз)',
-      'Уфа, ул. Цюрупы, 97 (Самовывоз)',
-      'Уфа, ул. Первомайская, 28 (Самовывоз)',
-      'Уфа, ул. Софьи Перовской, 42 (Самовывоз)'
+    const DEPARTURE_CITIES = [
+      'Стерлитамак (ул. Мира, 1Б)',
+      'Салават (ТЦ Гостиный двор)',
+      'Ишимбай (Автовокзал)',
+      'Мелеуз (по трассе)',
+      'Уфа (ТРК Семья)'
     ];
 
     let currentCategory = 'all';
-    let fulfillmentMode = 'delivery';
-    let branchIndex = 0;
-    let selectedOrderTime = 'Как можно скорее (~25-35 мин)';
-    let cart = {
-      1: 1 // Start with 1 Classic Shaurkhan in cart so demo looks alive immediately
-    };
+    let cityIdx = 0;
+    let activeTourId = 1;
+    let adultsCount = 1;
+    let childCount = 0;
 
-    function renderCatalog() {
-      const grid = document.getElementById('productsGrid');
+    function renderTours() {
+      const grid = document.getElementById('toursGrid');
       const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
 
-      const filtered = MENU_ITEMS.filter(item => {
-        const matchesCat = currentCategory === 'all' || item.category === currentCategory;
-        const matchesQuery = !query || item.title.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query);
+      const filtered = TOURS.filter(t => {
+        const matchesCat = currentCategory === 'all' || t.category === currentCategory;
+        const matchesQuery = !query || t.title.toLowerCase().includes(query) || t.desc.toLowerCase().includes(query);
         return matchesCat && matchesQuery;
       });
 
-      document.getElementById('currentCatTitle').textContent = CATEGORY_NAMES[currentCategory] || 'Меню';
-      document.getElementById('itemsCountLabel').textContent = `${filtered.length} блюд`;
+      document.getElementById('itemsCountLabel').textContent = `${filtered.length} из 10 туров`;
 
-      grid.innerHTML = filtered.map(item => {
-        const qty = cart[item.id] || 0;
-        const badgesHtml = item.badges.map(b => `<span class="p-badge ${b.type}">${b.text}</span>`).join('');
-
-        const actionHtml = qty === 0
-          ? `<button class="add-btn" onclick="event.stopPropagation(); changeQty(${item.id}, 1)">+ В корзину</button>`
-          : `<div class="qty-control" onclick="event.stopPropagation()">
-               <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
-               <span class="qty-val">${qty}</span>
-               <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
-             </div>`;
-
-        return `
-          <article class="product-card" onclick="openProductModal(${item.id})">
-            <div class="product-thumb">
-              <img src="${item.img}" alt="${item.title}" loading="lazy" />
-              <div class="product-badges">${badgesHtml}</div>
+      grid.innerHTML = filtered.map(t => `
+        <article class="tour-card" onclick="openBookingModal(${t.id})">
+          <div class="tour-thumb">
+            <img src="${t.img}" alt="${t.title}" loading="lazy" />
+            <div class="tour-badges">
+              <span class="t-badge">📅 ${t.date}</span>
+              <span class="t-badge seats">🔥 Осталось ${t.seatsLeft} мест</span>
             </div>
-            <div class="product-body">
+          </div>
+          <div class="tour-body">
+            <h3 class="tour-title">${t.title}</h3>
+            <p class="tour-desc">${t.desc}</p>
+            <div class="tour-meta">
+              <span>⏱ ${t.duration}</span>
+              <span>•</span>
+              <span>🚌 Выезд: ${DEPARTURE_CITIES[cityIdx].split(' ')[0]}</span>
+            </div>
+            <div class="tour-footer">
               <div>
-                <h3 class="product-title">${item.title}</h3>
-                <p class="product-desc">${item.desc}</p>
-                <div class="product-weight">${item.weight}</div>
+                <div style="font-size:10.5px; color:var(--text-muted);">Стоимость за 1 чел:</div>
+                <span class="tour-price">${t.price.toLocaleString('ru-RU')} ₽</span>
               </div>
-              <div class="product-footer">
-                <span class="product-price">${item.price} ₽</span>
-                ${actionHtml}
-              </div>
+              <button class="book-btn" onclick="event.stopPropagation(); openBookingModal(${t.id})">Забронировать →</button>
             </div>
-          </article>
-        `;
-      }).join('');
-
-      updateCartTotals();
+          </div>
+        </article>
+      `).join('');
     }
 
     function selectCategory(cat, btnEl) {
       currentCategory = cat;
       document.querySelectorAll('.cat-chip').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
-      renderCatalog();
+      document.getElementById('currentCatTitle').textContent =
+        cat === 'all' ? 'Ближайшие выезды «Башгид»' : cat;
+      renderTours();
     }
 
-    function changeQty(id, delta) {
-      const next = (cart[id] || 0) + delta;
-      if (next <= 0) {
-        delete cart[id];
+    function cycleDepartureCity() {
+      cityIdx = (cityIdx + 1) % DEPARTURE_CITIES.length;
+      document.getElementById('departureCityText').textContent = DEPARTURE_CITIES[cityIdx];
+      renderTours();
+    }
+
+    function openBookingModal(tourId) {
+      activeTourId = tourId;
+      adultsCount = 1;
+      childCount = 0;
+      renderBookingModal();
+      document.getElementById('bookingModalBackdrop').classList.add('open');
+    }
+
+    function closeBookingModal() {
+      document.getElementById('bookingModalBackdrop').classList.remove('open');
+    }
+
+    function changeTravelers(type, delta) {
+      if (type === 'adults') {
+        adultsCount = Math.max(1, adultsCount + delta);
       } else {
-        cart[id] = next;
+        childCount = Math.max(0, childCount + delta);
       }
-      renderCatalog();
-      renderCartSheetItems();
+      renderBookingModal();
     }
 
-    function updateCartTotals() {
-      let totalCount = 0;
-      let subtotal = 0;
+    function renderBookingModal() {
+      const t = TOURS.find(item => item.id === activeTourId) || TOURS[0];
+      const total = Math.max(0, adultsCount * t.price + childCount * t.childPrice - 500);
+      const prepayment = (adultsCount + childCount) * 1000;
 
-      Object.keys(cart).forEach(id => {
-        const item = MENU_ITEMS.find(m => m.id === Number(id));
-        if (item) {
-          totalCount += cart[id];
-          subtotal += item.price * cart[id];
-        }
-      });
-
-      const bar = document.getElementById('floatingCartBar');
-      if (totalCount > 0) {
-        bar.classList.add('visible');
-        document.getElementById('cartCountBadge').textContent = `${totalCount} шт.`;
-        document.getElementById('cartTotalBadge').textContent = `${subtotal} ₽ • Далее →`;
-      } else {
-        bar.classList.remove('visible');
-      }
-
-      const useBonus = document.getElementById('useBonusCheckbox')?.checked;
-      const discount = (useBonus && subtotal >= 250) ? 100 : 0;
-      const finalTotal = Math.max(0, subtotal - discount);
-
-      document.getElementById('checkoutSubtotal').textContent = `${subtotal} ₽`;
-      document.getElementById('checkoutDiscount').textContent = `-${discount} ₽`;
-      document.getElementById('checkoutFinalTotal').textContent = `${finalTotal} ₽`;
-    }
-
-    // PRODUCT CUSTOMIZATION SHEET
-    function openProductModal(id) {
-      const item = MENU_ITEMS.find(m => m.id === id);
-      if (!item) return;
-
-      const container = document.getElementById('productModalContent');
-      const hiResImg = item.modalImg || item.img;
-      container.innerHTML = `
+      document.getElementById('bookingModalContent').innerHTML = `
         <div style="display:flex; gap:12px; align-items:center; margin-bottom:12px;">
-          <img src="${hiResImg}" style="width:84px; height:84px; border-radius:14px; object-fit:cover; background:#232736;" />
+          <img src="${t.img}" style="width:76px; height:76px; border-radius:12px; object-fit:cover;" />
           <div>
-            <span class="halal-pill">${item.category} • ШаурХан</span>
-            <h3 style="font-size:15px; font-weight:800; margin-top:4px;">${item.title}</h3>
-            <div style="font-size:11.5px; color:var(--text-muted);">${item.weight} • ${item.price} ₽</div>
+            <span class="rgo-pill">📅 ${t.date}</span>
+            <h3 style="font-size:15px; font-weight:800; margin-top:4px;">${t.title}</h3>
+            <div style="font-size:11.5px; color:#F59E0B; font-weight:700;">🔥 Свободно ${t.seatsLeft} мест в автобусе</div>
           </div>
         </div>
-        <p style="font-size:12px; color:var(--text-muted); line-height:1.45; margin-bottom:10px;">${item.desc}</p>
 
-        <div class="option-group-title">Фирменные соусы и добавки ШаурХан</div>
-        <label class="addon-row">
-          <span>🥣 Соус Зеленый с огурцом (30 г)</span>
-          <span style="color:var(--brand-orange); font-weight:700;">+49 ₽ <input type="checkbox" checked /></span>
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin:10px 0 6px;">Точка посадки:</div>
+        <div class="addon-row" onclick="cycleDepartureCity(); renderBookingModal();">
+          <span>🚌 <b>${DEPARTURE_CITIES[cityIdx]}</b></span>
+          <span style="color:#34D399; font-weight:700;">Изменить ▾</span>
+        </div>
+
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin:10px 0 6px;">Участники поездки:</div>
+        <div class="addon-row">
+          <span>🧑 Взрослый (${t.price.toLocaleString('ru-RU')} ₽)</span>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button onclick="changeTravelers('adults', -1)" style="width:26px;height:26px;border-radius:7px;border:none;background:#059669;color:#fff;font-weight:800;cursor:pointer;">−</button>
+            <b>${adultsCount}</b>
+            <button onclick="changeTravelers('adults', 1)" style="width:26px;height:26px;border-radius:7px;border:none;background:#059669;color:#fff;font-weight:800;cursor:pointer;">+</button>
+          </div>
+        </div>
+        <div class="addon-row">
+          <span>🧒 Детский / льготный (${t.childPrice.toLocaleString('ru-RU')} ₽)</span>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button onclick="changeTravelers('child', -1)" style="width:26px;height:26px;border-radius:7px;border:none;background:#059669;color:#fff;font-weight:800;cursor:pointer;">−</button>
+            <b>${childCount}</b>
+            <button onclick="changeTravelers('child', 1)" style="width:26px;height:26px;border-radius:7px;border:none;background:#059669;color:#fff;font-weight:800;cursor:pointer;">+</button>
+          </div>
+        </div>
+
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin:10px 0 6px;">Способ бронирования:</div>
+        <label class="addon-row" style="border:1px solid rgba(16,185,129,0.45);">
+          <span>💠 Предоплата по СБП (${prepayment.toLocaleString('ru-RU')} ₽)</span>
+          <input type="radio" name="bookPayMode" checked />
         </label>
         <label class="addon-row">
-          <span>🧀 Соус Сырный (30 г)</span>
-          <span style="color:var(--brand-orange); font-weight:700;">+49 ₽ <input type="checkbox" /></span>
+          <span>💳 Полная оплата со скидкой 500 ₽ (${total.toLocaleString('ru-RU')} ₽)</span>
+          <input type="radio" name="bookPayMode" />
         </label>
         <label class="addon-row">
-          <span>🟣 Авторский Свекольный соус (30 г)</span>
-          <span style="color:var(--brand-orange); font-weight:700;">+49 ₽ <input type="checkbox" /></span>
-        </label>
-        <label class="addon-row">
-          <span>🔥 Соус Техас (30 г)</span>
-          <span style="color:var(--brand-orange); font-weight:700;">+49 ₽ <input type="checkbox" /></span>
+          <span>📞 Оставить заявку менеджеру «Башгид»</span>
+          <input type="radio" name="bookPayMode" />
         </label>
 
-        <button class="primary-action-btn" onclick="addCustomizedItem(${item.id})">
-          + Добавить в корзину • ${item.price} ₽
+        <button class="primary-action-btn" onclick="confirmBooking(${t.id})">
+          ✅ Забронировать место (${adultsCount + childCount} чел.)
         </button>
       `;
-
-      document.getElementById('productModalBackdrop').classList.add('open');
     }
 
-    function addCustomizedItem(id) {
-      changeQty(id, 1);
-      document.getElementById('productModalBackdrop').classList.remove('open');
-      appendBotMessage('user', 'Добавил блюдо с добавками в корзину Mini App 👍');
-    }
-
-    function closeProductModal(e) {
-      document.getElementById('productModalBackdrop').classList.remove('open');
-    }
-
-    // CART SHEET
-    function openCartSheet() {
-      renderCartSheetItems();
-      document.getElementById('cartModalBackdrop').classList.add('open');
-    }
-
-    function closeCartSheet() {
-      document.getElementById('cartModalBackdrop').classList.remove('open');
-    }
-
-    function renderCartSheetItems() {
-      const container = document.getElementById('cartItemsContainer');
-      const ids = Object.keys(cart);
-      if (ids.length === 0) {
-        container.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:12.5px;">Корзина пока пуста. Выберите шаурму или пиццу из меню!</div>`;
-        updateCartTotals();
-        return;
-      }
-
-      container.innerHTML = ids.map(id => {
-        const item = MENU_ITEMS.find(m => m.id === Number(id));
-        if (!item) return '';
-        const qty = cart[id];
-        return `
-          <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border-subtle);">
-            <div style="display:flex; align-items:center; gap:9px;">
-              <img src="${item.img}" style="width:42px; height:42px; border-radius:9px; object-fit:cover;" />
-              <div>
-                <div style="font-size:12.5px; font-weight:700;">${item.title}</div>
-                <div style="font-size:11px; color:var(--text-muted);">${item.price} ₽ × ${qty} = <b style="color:#fff;">${item.price * qty} ₽</b></div>
-              </div>
-            </div>
-            <div class="qty-control">
-              <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
-              <span class="qty-val">${qty}</span>
-              <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-      updateCartTotals();
-    }
-
-    function clearCart() {
-      cart = {};
-      renderCatalog();
-      renderCartSheetItems();
-    }
-
-    function setFulfillment(mode) {
-      fulfillmentMode = mode;
-      document.getElementById('btnDelivery').classList.toggle('active', mode === 'delivery');
-      document.getElementById('btnPickup').classList.toggle('active', mode === 'pickup');
-
-      if (mode === 'pickup') {
-        document.getElementById('locationIcon').textContent = '🏪';
-        document.getElementById('locationText').textContent = PICKUP_BRANCHES[branchIndex];
-        document.getElementById('etaText').textContent = 'Готово через 15 мин ▾';
-      } else {
-        document.getElementById('locationIcon').textContent = '📍';
-        document.getElementById('locationText').textContent = 'Уфа, пр. Октября, 46 (Доставка)';
-        document.getElementById('etaText').textContent = '~35 мин ▾';
-      }
-    }
-
-    function cycleBranchOrAddress() {
-      branchIndex = (branchIndex + 1) % PICKUP_BRANCHES.length;
-      if (fulfillmentMode === 'pickup') {
-        document.getElementById('locationText').textContent = PICKUP_BRANCHES[branchIndex];
-      } else {
-        const addrs = [
-          'Уфа, пр. Октября, 46 (Доставка)',
-          'Уфа, ул. Ленина, 75, кв. 14 (Доставка)',
-          'Уфа, ул. Менделеева, 137 (Доставка)'
-        ];
-        document.getElementById('locationText').textContent = addrs[branchIndex % addrs.length];
-      }
-    }
-
-    function selectOrderTime(label, btn) {
-      selectedOrderTime = label;
-      document.getElementById('timeAsapBtn').style.borderColor = 'var(--border-subtle)';
-      document.getElementById('timeSlotBtn').style.borderColor = 'var(--border-subtle)';
-      btn.style.borderColor = 'var(--brand-orange)';
-    }
-
-    // SCENARIO ACTIONS & MAX BOT SYNC
-    function appendBotMessage(role, html) {
-      const win = document.getElementById('botChatWindow');
-      const msg = document.createElement('div');
-      msg.className = `chat-msg ${role}`;
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-      msg.innerHTML = `${html}<div class="chat-msg-time">${timeStr}</div>`;
-      win.appendChild(msg);
-      win.scrollTop = win.scrollHeight;
-    }
-
-    function applyComboPromo() {
-      cart[1] = (cart[1] || 0) + 1; // ШаурХан Стандарт (249 ₽)
-      cart[13] = (cart[13] || 0) + 1; // Картофель по-деревенски (129 ₽)
-      cart[18] = (cart[18] || 0) + 1; // Липтон Персик (145 ₽)
-      renderCatalog();
-      openCartSheet();
-      appendBotMessage('bot', '🔥 <b>Акция с баннера «ШаурХан» применена в Mini App:</b> ШаурХан Стандарт + Картофель по-деревенски + Липтон Персик добавлены в корзину!');
-    }
-
-    function triggerQuickRepeat() {
-      cart = { 2: 1, 21: 1 }; // ГринХан (249 ₽) + Кола 0,5 (145 ₽)
-      renderCatalog();
-      openCartSheet();
-      appendBotMessage('bot', '🔁 <b>Повтор любимого заказа:</b> ГринХан (390 г) + Кола 0,5 л загружены в корзину за 1 секунду.');
-    }
-
-    function triggerPreorderScenario() {
-      setFulfillment('pickup');
-      if (Object.keys(cart).length === 0) {
-        cart = { 1: 1, 8: 1 }; // ШаурХан Стандарт + Пита с креветкой
-      }
-      renderCatalog();
-      openCartSheet();
-      selectOrderTime('Ко времени (через 15 мин без очереди)', document.getElementById('timeSlotBtn'));
-      appendBotMessage('bot', `⏱ <b>Сценарий «Предзаказ ко времени»:</b> Выбран самовывоз из филиала «ШаурХан» (${PICKUP_BRANCHES[branchIndex]}). Заказ начнут готовить к вашему приходу!`);
-    }
-
-    async function submitOrderToMax() {
-      const finalSum = document.getElementById('checkoutFinalTotal').textContent;
-      const orderItems = Object.keys(cart).map(id => {
-        const item = MENU_ITEMS.find(m => m.id === Number(id));
-        return item ? { id: item.id, title: item.title, qty: cart[id], price: item.price } : null;
-      }).filter(Boolean);
-
-      const itemsSummary = orderItems.map(item => `• ${item.title} (${item.qty} шт.)`).join('<br>');
+    async function confirmBooking(tourId) {
+      const t = TOURS.find(item => item.id === tourId) || TOURS[0];
+      const city = DEPARTURE_CITIES[cityIdx];
 
       if (window.MaxBridge) {
-        await window.MaxBridge.sendOrder({
-          items: orderItems,
-          fulfillmentMode,
-          location: document.getElementById('locationText').textContent,
-          orderTime: selectedOrderTime,
-          total: finalSum
+        await window.MaxBridge.sendBooking({
+          tourId: t.id,
+          tourTitle: t.title,
+          date: t.date,
+          departureCity: city,
+          adultsCount,
+          childCount
         });
       }
 
-      closeCartSheet();
-      cart = {};
-      renderCatalog();
-
-      // Show live tracker inside Mini App
-      const tracker = document.getElementById('liveOrderTracker');
+      closeBookingModal();
+      const tracker = document.getElementById('liveBookingTracker');
       tracker.classList.add('active');
-      document.getElementById('miniappScroll').scrollTop = 0;
-
-      // Update bonus balance
-      document.getElementById('bonusBalanceDisplay').textContent = '👑 275 ₽';
-
-      // Push instant notification to MAX Bot Chat
-      const selectedPay = document.querySelector('input[name="payMethod"]:checked')?.value || 'Тест (без оплаты)';
-      appendBotMessage('user', `Оформил демо-заказ в Mini App (${finalSum} • ${selectedPay})`);
-      setTimeout(() => {
-        appendBotMessage('bot', `
-          ✅ <b>Демо-заказ #SH-409 успешно оформлен (Без списания средств)!</b><br><br>
-          <b>Состав заказа:</b><br>${itemsSummary}<br><br>
-          📍 <b>Способ:</b> ${document.getElementById('locationText').textContent}<br>
-          ⏱ <b>Время:</b> ${selectedOrderTime}<br>
-          🧪 <b>Режим оплаты:</b> ${selectedPay} (${finalSum})<br>
-          🎁 <b>Начислен кешбэк:</b> +25 бонусов ШаурХан
-        `);
-      }, 400);
-
-      setTimeout(() => {
-        document.getElementById('tStep3').classList.add('done');
-        document.getElementById('tStep3').textContent = '● Упакован';
-        appendBotMessage('bot', '🔥 <b>Статус с кухни «Шаурхан»:</b> Ваша шаурма снята с углей и упакована в термопакет! Ждем вас на выдаче без очереди.');
-      }, 2400);
+      document.getElementById('trackerTitle').textContent = `🎫 Бронь #BG-208: ${t.title}`;
+      document.getElementById('trackerDetails').textContent =
+        `Место посадки: ${city}. Участников: ${adultsCount + childCount}. Памятка туриста и контакты гида закрепленны за вашей бронью!`;
+      document.getElementById('bonusBalanceDisplay').textContent = '🎒 225 ₽';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function simulateFullOrderCycle() {
-      if (Object.keys(cart).length === 0) {
-        cart = { 1: 1, 7: 1, 12: 1 };
-        renderCatalog();
-      }
-      submitOrderToMax();
+    function openQuizModal() {
+      document.getElementById('quizModalBackdrop').classList.add('open');
+    }
+    function closeQuizModal() {
+      document.getElementById('quizModalBackdrop').classList.remove('open');
+    }
+    function applyQuizResult() {
+      const selectedCat = document.querySelector('input[name="qWho"]:checked')?.value || 'all';
+      const selectedCity = Number(document.querySelector('input[name="qCity"]:checked')?.value || 0);
+      cityIdx = selectedCity;
+      document.getElementById('departureCityText').textContent = DEPARTURE_CITIES[cityIdx];
+      closeQuizModal();
+      selectCategory(selectedCat, null);
     }
 
-    function showLoyaltyToast() {
-      appendBotMessage('bot', '👑 <b>Клубная карта «Шаурхан» в MAX:</b> На вашем счету <b>350 бонусов</b>. Вы получаете 5% кешбэка с каждого заказа и можете списывать до 30% стоимости блюд!');
+    function openLoyaltySheet() {
+      document.getElementById('loyaltyModalBackdrop').classList.add('open');
+    }
+    function closeLoyaltySheet() {
+      document.getElementById('loyaltyModalBackdrop').classList.remove('open');
     }
 
-    function focusMiniApp() {
-      document.getElementById('phoneFrame').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function resetView() {
-      document.getElementById('miniappScroll').scrollTop = 0;
-    }
-
-    function switchTab(tab, btn) {
-      document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
-      btn.classList.add('active');
-    }
-
-    function setScenarioMode(mode, btn) {
-      document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-
-      if (mode === 'mobile') {
-        document.body.classList.add('fullscreen-mobile');
-      } else {
-        document.body.classList.remove('fullscreen-mobile');
-      }
-
-      if (mode === 'preorder') {
-        triggerPreorderScenario();
-      }
-    }
-
-    // Initialize catalog on load
-    if (window.location.search.includes('mode=mobile') || (window.MaxBridge && window.MaxBridge.isNative)) {
-      document.body.classList.add('fullscreen-mobile');
-    }
-    renderCatalog();
+    renderTours();
   </script>
 </body>
 </html>
