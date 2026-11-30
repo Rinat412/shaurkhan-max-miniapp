@@ -103,6 +103,29 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       console.log('[MAX Presentation Bot Webhook] Событие:', body);
       const baseUrl = process.env.PUBLIC_MINIAPP_URL || `http://localhost:${PORT}`;
+      const isBashgid = body.toLowerCase().includes('bashgid') || urlObj.searchParams.get('client') === 'bashgid';
+
+      if (isBashgid) {
+        return sendJson(res, 200, {
+          ok: true,
+          reply: {
+            text: '🏔 Демо-стенд туроператора «БАШГИД» (bashgid.com/raspisanie) в мессенджере MAX.\n\nНажмите кнопку ниже, чтобы протестировать витрину из 10 туров, квиз-подборщик и демо-бронирование:',
+            buttons: [
+              {
+                type: 'web_app',
+                text: '🏔 Открыть Mini App «БАШГИД» (10 туров)',
+                url: `${baseUrl}/bashgid/index.html?mode=mobile&client=bashgid`
+              },
+              {
+                type: 'web_app',
+                text: '📄 Открыть КП и калькулятор выручки',
+                url: `${baseUrl}/bashgid/proposal.html`
+              }
+            ]
+          }
+        });
+      }
+
       return sendJson(res, 200, {
         ok: true,
         reply: {
