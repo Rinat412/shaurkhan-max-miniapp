@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>А-Клиник Уфа • Онлайн-запись в MAX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2F9E5B;
+      --primary-dark: #237A45;
+      --primary-soft: #E6F7ED;
+      --mint: #16A34A;
+      --mint-soft: #DCFCE7;
+      --accent: #F59E0B;
+      --bg: #F4F8F5;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8E4;
+      --danger: #EF4444;
+      --radius: 16px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: 84px;
+      position: relative;
+    }
+
+    /* HEADER */
+    .clinic-header {
+      background: var(--surface);
+      padding: 16px 16px 14px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #34A853, #23863E);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.5px;
+      box-shadow: 0 4px 12px rgba(47, 158, 91, 0.28);
+    }
+
+    .brand-info h1 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .verified-badge {
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--mint-soft);
+      color: var(--mint);
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    .brand-info p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .call-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 17px;
+      transition: transform 0.15s;
+    }
+
+    .call-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* BRANCH SELECTOR */
+    .branch-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .branch-select-wrap span {
+      font-size: 14px;
+    }
+
+    .branch-select {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* PROMO BANNER */
+    .promo-banner {
+      margin: 14px 16px 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #2F9E5B 0%, #1F7A43 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 18px rgba(47, 158, 91, 0.24);
+    }
+
+    .promo-banner h2 {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .promo-banner p {
+      font-size: 12px;
+      opacity: 0.92;
+      line-height: 1.35;
+    }
+
+    .promo-tag {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* CATEGORY TABS */
+    .cat-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 4px 16px 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .cat-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 99px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .cat-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(47, 158, 91, 0.24);
+    }
+
+    /* SECTION TITLE */
+    .section-head {
+      padding: 4px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-head h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-head span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* SERVICE CARDS */
+    .services-list {
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .service-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s;
+    }
+
+    .service-card:active {
+      border-color: var(--primary);
+    }
+
+    .service-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .service-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .service-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .service-badge.hit {
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .service-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .service-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .service-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .price-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .price-now {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .price-old {
+      font-size: 12.5px;
+      color: #94A3B8;
+      text-decoration: line-through;
+    }
+
+    .book-btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .book-btn:active {
+      background: var(--primary-dark);
+      transform: scale(0.97);
+    }
+
+    /* BOOKINGS VIEW & ABOUT VIEW */
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    .empty-state {
+      margin: 24px 16px;
+      padding: 28px 20px;
+      background: var(--surface);
+      border: 1px dashed #CBD5E1;
+      border-radius: var(--radius);
+      text-align: center;
+    }
+
+    .empty-state .emoji {
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+
+    .empty-state h4 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+
+    .booking-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--mint);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin: 0 16px 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .booking-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mint);
+      background: var(--mint-soft);
+      padding: 3px 9px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+
+    .booking-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .booking-details {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .booking-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-outline {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-outline.danger {
+      color: var(--danger);
+      border-color: #FECACA;
+      background: #FEF2F2;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .info-card h4 {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .branch-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .branch-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .branch-item strong {
+      display: block;
+      font-size: 13.5px;
+      margin-bottom: 3px;
+    }
+
+    .branch-item span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 8px 10px 12px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-btn .ico {
+      font-size: 20px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: -2px;
+      right: 26%;
+      background: var(--mint);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 99px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    .nav-badge.show {
+      display: flex;
+    }
+
+    /* MODAL / BOTTOM SHEET */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px 24px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(36px); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sheet-head h3 {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 17px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 12px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip-btn.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .input-field {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .toggle-box {
+      margin-top: 12px;
+      padding: 11px 12px;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toggle-box span {
+      font-size: 12.5px;
+      color: #166534;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+
+    .toggle-box input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--mint);
+    }
+
+    .pay-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .pay-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 11px;
+      padding: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .pay-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .pay-card strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .pay-card span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 16px;
+      border: none;
+      background: linear-gradient(135deg, #34A853, #237A45);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 14px;
+      border-radius: 13px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(47, 158, 91, 0.26);
+    }
+
+    /* SUCCESS BOX */
+    .success-box {
+      text-align: center;
+      padding: 10px 4px;
+    }
+
+    .success-ico {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--mint-soft);
+      color: var(--mint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 12px;
+    }
+
+    .max-notif-preview {
+      margin-top: 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      text-align: left;
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .max-notif-preview .notif-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="clinic-header">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="brand-logo">А+</div>
+          <div class="brand-info">
+            <h1>А-Клиник <span class="verified-badge">MAX Запись</span></h1>
+            <p>Сеть медицинских центров • г. Уфа</p>
+          </div>
+        </div>
+        <a class="call-btn" href="tel:+73472000860" title="Позвонить в А-Клиник">📞</a>
+      </div>
+
+      <div class="branch-select-wrap">
+        <span>📍</span>
+        <select id="branchSelect" class="branch-select" aria-label="Выберите филиал">
+          <option value="ул. Братьев Кадомцевых, 8">Филиал: ул. Братьев Кадомцевых, 8</option>
+          <option value="пр. Октября, 158/1">Филиал: пр. Октября, 158/1</option>
+          <option value="ул. Ленина, 95">Филиал: ул. Ленина, 95</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- VIEW 1: SERVICES -->
+    <main id="viewServices" class="tab-view active">
+      <div class="promo-banner">
+        <div>
+          <h2>Запись за 30 секунд без звонка</h2>
+          <p>Бесплатное напоминание в MAX за 24 ч и скидка 5% при оплате по СБП</p>
+        </div>
+        <div class="promo-tag">−5% СБП</div>
+      </div>
+
+      <div class="cat-tabs" id="catTabs">
+        <button class="cat-tab active" data-cat="doctors">🩺 Врачи</button>
+        <button class="cat-tab" data-cat="uzi">🖥 УЗИ</button>
+        <button class="cat-tab" data-cat="labs">🧪 Анализы</button>
+        <button class="cat-tab" data-cat="checkup">✨ Check-up</button>
+      </div>
+
+      <div class="section-head">
+        <h3 id="catTitle">Приём специалистов</h3>
+        <span id="catCount">4 услуги</span>
+      </div>
+
+      <div class="services-list" id="servicesList"></div>
+    </main>
+
+    <!-- VIEW 2: MY BOOKINGS -->
+    <section id="viewBookings" class="tab-view">
+      <div class="section-head" style="padding-top: 16px;">
+        <h3>Мои записи</h3>
+        <span id="bookingsCountLabel">0 активных</span>
+      </div>
+      <div id="bookingsContainer"></div>
+    </section>
+
+    <!-- VIEW 3: ABOUT CLINIC -->
+    <section id="viewAbout" class="tab-view">
+      <div class="info-card">
+        <h4>🏥 Филиалы «А-Клиник» в Уфе</h4>
+        <div class="branch-item">
+          <strong>ул. Братьев Кадомцевых, 8</strong>
+          <span>Пн–Пт: 08:00–20:00 • Сб: 09:00–15:00 • Вс: выходной</span>
+        </div>
+        <div class="branch-item">
+          <strong>ул. Ленина, 95</strong>
+          <span>Пн–Пт: 08:30–18:00 • Сб–Вс: выходной</span>
+        </div>
+        <div class="branch-item">
+          <strong>пр. Октября, 158/1</strong>
+          <span>Пн–Пт: 08:00–20:00 • Сб: 09:00–15:00 • Вс: выходной</span>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h4>⚡ Зачем клинике Mini App в MAX</h4>
+        <p style="font-size: 13px; color: var(--muted); line-height: 1.55;">
+          • Пациенты записываются напрямую из вашего канала в MAX 24/7.<br>
+          • Автоматические напоминания в мессенджере заменяют платные SMS и снижают неявки до 30%.<br>
+          • Интеграция с МИС клиники и оплата чек-апов по СБП с комиссией 0,4–0,7%.
+        </p>
+      </div>
+
+      <div class="info-card">
+        <h4>📞 Контакты</h4>
+        <p style="font-size: 13.5px; line-height: 1.6;">
+          Единый колл-центр: <strong>+7 (347) 200-08-60</strong><br>
+          Сайт: <strong>aclinic.ru</strong><br>
+          Почта: <strong>info@aclinic.ru</strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="Services">
+        <span class="ico">🏥</span>
+        <span>Услуги</span>
+      </button>
+      <button class="nav-btn" data-tab="Bookings">
+        <span class="ico">📅</span>
+        <span>Мои записи</span>
+        <span class="nav-badge" id="bookingsBadge">0</span>
+      </button>
+      <button class="nav-btn" data-tab="About">
+        <span class="ico">ℹ️</span>
+        <span>Филиалы</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- BOOKING MODAL -->
+  <div class="modal-backdrop" id="bookingModal">
+    <div class="sheet" id="sheetContent"></div>
+  </div>
+
+  <script src="./max-bridge.js"></script>
+  <script>
+    const SERVICES = [
+      // Врачи
+      {
+        id: 'doc-therapist',
+        cat: 'doctors',
+        title: 'Первичный приём терапевта',
+        badge: 'Ближайшее окно',
+        desc: 'Осмотр, сбор анамнеза, назначение обследований и плана лечения.',
+        duration: '30 мин',
+        doctor: 'Врач высшей категории',
+        price: 1800
+      },
+      {
+        id: 'doc-cardio',
+        cat: 'doctors',
+        title: 'Приём кардиолога + ЭКГ',
+        badge: 'Популярно',
+        badgeType: 'hit',
+        desc: 'Консультация кардиолога и снятие ЭКГ с моментальной расшифровкой.',
+        duration: '40 мин',
+        doctor: 'Кардиолог • стаж 12 лет',
+        price: 2600
+      },
+      {
+        id: 'doc-gyneco',
+        cat: 'doctors',
+        title: 'Первичный приём гинеколога',
+        badge: 'Запись 24/7',
+        desc: 'Деликатный осмотр, консультация и рекомендации специалиста.',
+        duration: '30 мин',
+        doctor: 'Акушер-гинеколог',
+        price: 2100
+      },
+      {
+        id: 'doc-neuro',
+        cat: 'doctors',
+        title: 'Первичный приём невролога',
+        badge: 'Есть окна завтра',
+        desc: 'Диагностика головных болей, болей в спине и нарушений сна.',
+        duration: '30 мин',
+        doctor: 'Невролог',
+        price: 2000
+      },
+      // УЗИ
+      {
+        id: 'uzi-abdomen',
+        cat: 'uzi',
+        title: 'УЗИ органов брюшной полости',
+        badge: 'Экспертный аппарат',
+        desc: 'Печень, желчный пузырь, поджелудочная железа, селезёнка. Натощак.',
+        duration: '25 мин',
+        doctor: 'Врач УЗ-диагностики',
+        price: 2100
+      },
+      {
+        id: 'uzi-thyroid',
+        cat: 'uzi',
+        title: 'УЗИ щитовидной железы',
+        badge: 'Без подготовки',
+        desc: 'Быстрая оценка структуры, объёма и кровотока щитовидной железы.',
+        duration: '15 мин',
+        doctor: 'Врач УЗ-диагностики',
+        price: 1200
+      },
+      {
+        id: 'uzi-heart',
+        cat: 'uzi',
+        title: 'ЭхоКГ (УЗИ сердца)',
+        badge: 'Популярно',
+        badgeType: 'hit',
+        desc: 'Полная оценка работы клапанов, камер сердца и сократимости миокарда.',
+        duration: '30 мин',
+        doctor: 'Врач функц. диагностики',
+        price: 2500
+      },
+      // Анализы
+      {
+        id: 'lab-oak',
+        cat: 'labs',
+        title: 'Общий анализ крови (ОАК) + лейкоформула',
+        badge: 'Готов за 1 день',
+        desc: 'Базовый скрининг состояния организма. Результат придёт прямо в MAX.',
+        duration: '10 мин',
+        doctor: 'Процедурный кабинет',
+        price: 620
+      },
+      {
+        id: 'lab-thyroid',
+        cat: 'labs',
+        title: 'Профиль «Щитовидная железа» (ТТГ + Т4 св.)',
+        badge: 'Выгодно',
+        badgeType: 'hit',
+        desc: 'Ключевые гормоны для проверки обмена веществ и уровня энергии.',
+        duration: '10 мин',
+        doctor: 'Процедурный кабинет',
+        price: 950
+      },
+      {
+        id: 'lab-biochem',
+        cat: 'labs',
+        title: 'Расширенная биохимия крови',
+        badge: 'Готов за 1 день',
+        desc: 'Печёночные и почечные пробы, глюкоза, холестерин, железо.',
+        duration: '10 мин',
+        doctor: 'Процедурный кабинет',
+        price: 1940
+      },
+      // Check-up
+      {
+        id: 'chk-base',
+        cat: 'checkup',
+        title: 'Check-up «Базовое здоровье»',
+        badge: 'Выгода 28%',
+        badgeType: 'hit',
+        desc: 'ОАК, биохимия, УЗИ брюшной полости и итоговая консультация терапевта.',
+        duration: '2 визита',
+        doctor: 'Комплексная программа',
+        price: 4900,
+        oldPrice: 6800
+      },
+      {
+        id: 'chk-cardio',
+        cat: 'checkup',
+        title: 'Кардио Check-up «Здоровое сердце»',
+        badge: 'Выгода 27%',
+        badgeType: 'hit',
+        desc: 'ЭКГ, ЭхоКГ (УЗИ сердца), липидограмма крови и приём кардиолога.',
+        duration: '60 мин',
+        doctor: 'Комплексная программа',
+        price: 6500,
+        oldPrice: 8900
+      },
+      {
+        id: 'chk-woman',
+        cat: 'checkup',
+        title: 'Женский Check-up',
+        badge: 'Выгода 25%',
+        badgeType: 'hit',
+        desc: 'Приём гинеколога, УЗИ малого таза и базовые лабораторные мазки.',
+        duration: '45 мин',
+        doctor: 'Комплексная программа',
+        price: 5400,
+        oldPrice: 7200
+      }
+    ];
+
+    const CAT_META = {
+      doctors: 'Приём специалистов',
+      uzi: 'УЗИ-диагностика',
+      labs: 'Лабораторные анализы',
+      checkup: 'Комплексные Check-up программы'
+    };
+
+    const TIME_SLOTS = ['09:30', '11:00', '13:30', '15:00', '17:30', '18:30'];
+    const DATES = ['Сегодня', 'Завтра', 'Послезавтра', 'Четверг', 'Пятница'];
+
+    let activeCat = 'doctors';
+    let bookings = JSON.parse(localStorage.getItem('aclinic_demo_bookings') || '[]');
+    let selectedService = null;
+    let draftDate = DATES[1];
+    let draftTime = TIME_SLOTS[1];
+    let draftPay = 'clinic';
+
+    const branchSelect = document.getElementById('branchSelect');
+    const servicesList = document.getElementById('servicesList');
+    const catTitle = document.getElementById('catTitle');
+    const catCount = document.getElementById('catCount');
+    const bookingModal = document.getElementById('bookingModal');
+    const sheetContent = document.getElementById('sheetContent');
+
+    function formatRub(val) {
+      return Number(val).toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function renderServices() {
+      const items = SERVICES.filter((s) => s.cat === activeCat);
+      catTitle.textContent = CAT_META[activeCat] || 'Услуги';
+      catCount.textContent = items.length + (items.length === 1 ? ' услуга' : items.length < 5 ? ' услуги' : ' услуг');
+
+      servicesList.innerHTML = items.map((s) => `
+        <article class="service-card">
+          <div class="service-top">
+            <div class="service-title">${s.title}</div>
+            <span class="service-badge ${s.badgeType === 'hit' ? 'hit' : ''}">${s.badge}</span>
+          </div>
+          <p class="service-desc">${s.desc}</p>
+          <div class="service-meta">
+            <span>⏱ ${s.duration}</span>
+            <span>👨‍⚕️ ${s.doctor}</span>
+          </div>
+          <div class="service-footer">
+            <div class="price-wrap">
+              <span class="price-now">${formatRub(s.price)}</span>
+              ${s.oldPrice ? `<span class="price-old">${formatRub(s.oldPrice)}</span>` : ''}
+            </div>
+            <button class="book-btn" data-book="${s.id}">Записаться</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderBookings() {
+      const container = document.getElementById('bookingsContainer');
+      const badge = document.getElementById('bookingsBadge');
+      const countLbl = document.getElementById('bookingsCountLabel');
+
+      badge.textContent = bookings.length;
+      badge.classList.toggle('show', bookings.length > 0);
+      countLbl.textContent = `${bookings.length} активн.`;
+
+      if (!bookings.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="emoji">📅</div>
+            <h4>Пока нет активных записей</h4>
+            <p>Выберите нужную услугу, удобный филиал и свободное время — бот MAX пришлёт талон и напомнит о визите.</p>
+            <button class="book-btn" onclick="switchTab('Services')">Выбрать услугу</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = bookings.map((b) => `
+        <div class="booking-card">
+          <div class="booking-status">✓ Подтверждено • №${b.id}</div>
+          <div class="booking-title">${b.serviceTitle}</div>
+          <div class="booking-details">
+            📅 <strong>${b.date}, ${b.time}</strong><br>
+            📍 ${b.branch}<br>
+            💳 ${b.payMethod === 'sbp' ? `СБП со скидкой 5%: ${formatRub(b.finalPrice)}` : `Оплата в клинике: ${formatRub(b.finalPrice)}`}<br>
+            🔔 ${b.remindMax ? 'Напоминание в MAX за 24 ч включено' : 'Без напоминания'}
+          </div>
+          <div class="booking-actions">
+            <button class="btn-outline" onclick="alert('В рабочей версии кнопка сразу открывает выбор нового окна в МИС клиники.')">Перенести</button>
+            <button class="btn-outline danger" onclick="cancelBooking('${b.id}')">Отменить</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function cancelBooking(id) {
+      bookings = bookings.filter((b) => b.id !== id);
+      localStorage.setItem('aclinic_demo_bookings', JSON.stringify(bookings));
+      if (window.MaxBridge) window.MaxBridge.haptic('light');
+      renderBookings();
+    }
+
+    function openBookingSheet(serviceId) {
+      selectedService = SERVICES.find((s) => s.id === serviceId);
+      if (!selectedService) return;
+      if (window.MaxBridge) window.MaxBridge.haptic('light');
+
+      const user = window.MaxBridge ? window.MaxBridge.getUser() : { first_name: 'Алина' };
+      const defaultName = [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Пациент';
+      const sbpPrice = Math.round(selectedService.price * 0.95);
+
+      sheetContent.innerHTML = `
+        <div class="sheet-head">
+          <div>
+            <h3>${selectedService.title}</h3>
+            <p style="font-size:12.5px; color:var(--muted); margin-top:3px;">📍 ${branchSelect.value}</p>
+          </div>
+          <button class="close-btn" id="closeModalBtn">✕</button>
+        </div>
+
+        <label class="field-label">Выберите дату</label>
+        <div class="chips-row" id="dateChips">
+          ${DATES.map((d) => `<button type="button" class="chip-btn ${d === draftDate ? 'selected' : ''}" data-date="${d}">${d}</button>`).join('')}
+        </div>
+
+        <label class="field-label">Свободное время</label>
+        <div class="slots-grid" id="timeChips">
+          ${TIME_SLOTS.map((t) => `<button type="button" class="chip-btn ${t === draftTime ? 'selected' : ''}" data-time="${t}">${t}</button>`).join('')}
+        </div>
+
+        <label class="field-label">Ваши данные (из профиля MAX)</label>
+        <input type="text" id="patientName" class="input-field" value="${defaultName}" placeholder="Имя и фамилия" style="margin-bottom:8px;" />
+        <input type="tel" id="patientPhone" class="input-field" value="+7 (917) 450-12-34" placeholder="+7 (___) ___-__-__" />
+
+        <label class="field-label">Способ оплаты</label>
+        <div class="pay-options" id="payOptions">
+          <button type="button" class="pay-card ${draftPay === 'clinic' ? 'selected' : ''}" data-pay="clinic">
+            <strong>В клинике</strong>
+            <span>${formatRub(selectedService.price)} на ресепшн</span>
+          </button>
+          <button type="button" class="pay-card ${draftPay === 'sbp' ? 'selected' : ''}" data-pay="sbp">
+            <strong>СБП (−5%)</strong>
+            <span>${formatRub(sbpPrice)} онлайн</span>
+          </button>
+        </div>
+
+        <label class="toggle-box">
+          <span>🔔 Прислать бесплатное напоминание о приёме в MAX за 24 ч и за 2 ч</span>
+          <input type="checkbox" id="remindMax" checked />
+        </label>
+
+        <button class="submit-btn" id="confirmBookingBtn">
+          Подтвердить запись • ${formatRub(draftPay === 'sbp' ? sbpPrice : selectedService.price)}
+        </button>
+      `;
+
+      bookingModal.classList.add('open');
+
+      document.getElementById('closeModalBtn').onclick = closeModal;
+      document.querySelectorAll('#dateChips .chip-btn').forEach((btn) => {
+        btn.onclick = () => {
+          draftDate = btn.dataset.date;
+          document.querySelectorAll('#dateChips .chip-btn').forEach((b) => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        };
+      });
+      document.querySelectorAll('#timeChips .chip-btn').forEach((btn) => {
+        btn.onclick = () => {
+          draftTime = btn.dataset.time;
+          document.querySelectorAll('#timeChips .chip-btn').forEach((b) => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        };
+      });
+      document.querySelectorAll('#payOptions .pay-card').forEach((btn) => {
+        btn.onclick = () => {
+          draftPay = btn.dataset.pay;
+          document.querySelectorAll('#payOptions .pay-card').forEach((b) => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          const finalP = draftPay === 'sbp' ? sbpPrice : selectedService.price;
+          document.getElementById('confirmBookingBtn').textContent = `Подтвердить запись • ${formatRub(finalP)}`;
+        };
+      });
+
+      document.getElementById('confirmBookingBtn').onclick = submitBooking;
+    }
+
+    async function submitBooking() {
+      const name = (document.getElementById('patientName').value || 'Пациент').trim();
+      const phone = (document.getElementById('patientPhone').value || '').trim();
+      const remindMax = document.getElementById('remindMax').checked;
+      const finalPrice = draftPay === 'sbp' ? Math.round(selectedService.price * 0.95) : selectedService.price;
+
+      const booking = {
+        id: String(Math.floor(10000 + Math.random() * 89999)),
+        serviceId: selectedService.id,
+        serviceTitle: selectedService.title,
+        branch: branchSelect.value,
+        date: draftDate,
+        time: draftTime,
+        patientName: name,
+        patientPhone: phone,
+        payMethod: draftPay,
+        finalPrice,
+        remindMax
+      };
+
+      bookings.unshift(booking);
+      localStorage.setItem('aclinic_demo_bookings', JSON.stringify(bookings));
+      renderBookings();
+
+      if (window.MaxBridge) {
+        await window.MaxBridge.sendBooking(booking);
+      }
+
+      sheetContent.innerHTML = `
+        <div class="success-box">
+          <div class="success-ico">✓</div>
+          <h3 style="font-size:18px; font-weight:800; margin-bottom:6px;">Вы записаны в «А-Клиник»!</h3>
+          <p style="font-size:13px; color:var(--muted); line-height:1.45;">
+            Талон №${booking.id} • <strong>${booking.date}, ${booking.time}</strong><br>
+            ${booking.serviceTitle}<br>
+            📍 ${booking.branch}
+          </p>
+
+          <div class="max-notif-preview">
+            <span class="notif-tag">💬 Сообщение от бота А-Клиник в MAX:</span>
+            Здравствуйте, ${booking.patientName}! Ждём вас ${booking.date.toLowerCase()} в ${booking.time} по адресу ${booking.branch}. Напомним о визите за 24 часа и за 2 часа.
+          </div>
+
+          <button class="submit-btn" onclick="closeModal(); switchTab('Bookings');">Перейти к моим записям</button>
+        </div>
+      `;
+    }
+
+    function closeModal() {
+      bookingModal.classList.remove('open');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach((v) => v.classList.remove('active'));
+      document.getElementById('view' + tabName).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+    }
+
+    // Event listeners
+    document.getElementById('catTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-tab');
+      if (!btn) return;
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll('.cat-tab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (window.MaxBridge) window.MaxBridge.haptic('light');
+      renderServices();
+    });
+
+    servicesList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-book]');
+      if (!btn) return;
+      openBookingSheet(btn.dataset.book);
+    });
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (window.MaxBridge) window.MaxBridge.haptic('light');
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    bookingModal.addEventListener('click', (e) => {
+      if (e.target === bookingModal) closeModal();
+    });
+
+    // Init
+    if (window.MaxBridge) window.MaxBridge.init();
+    renderServices();
+    renderBookings();
+  </script>
+</body>
+</html>

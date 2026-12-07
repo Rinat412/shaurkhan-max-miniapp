@@ -44,6 +44,16 @@ const CLIENTS_REGISTRY = {
       'Нажмите синюю кнопку «Открыть» ниже, чтобы открыть меню и заказать:',
     appPath: '/shaurkhan.html',
     proposalPath: '/proposal.html'
+  },
+  aclinic: {
+    slug: 'aclinic',
+    name: 'Сеть медцентров «А-Клиник» (aclinic.ru, г. Уфа)',
+    welcomeText:
+      '🏥 Добро пожаловать в «А-Клиник» — сеть медицинских центров в Уфе!\n\n' +
+      'Запишитесь к врачу, на УЗИ, анализы или Check-up за 30 секунд без звонка.\n' +
+      'Нажмите кнопку «Открыть» ниже:',
+    appPath: '/aclinic/index.html',
+    proposalPath: '/aclinic/index.html'
   }
 };
 
@@ -103,6 +113,7 @@ function detectClientFromText(rawText) {
   if (clients[t]) return t;
   if (t.includes('шаурхан') || t.includes('shaur')) return 'shaurkhan';
   if (t.includes('башгид') || t.includes('bashgid')) return 'bashgid';
+  if (t.includes('аклиник') || t.includes('а-клиник') || t.includes('aclinic') || t.includes('клиник')) return 'aclinic';
   return null;
 }
 
