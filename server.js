@@ -297,13 +297,18 @@ const server = http.createServer((req, res) => {
   }
 
   // Главная точка входа `/` для синей кнопки «Открыть» в MAX
+  // Всегда отдаём умный роутер `/index.html` с MAX WebApp SDK, чтобы каждый user_id
+  // видел СТРОГО своего клиента и разные аккаунты не перебивали друг друга!
   let filePath = urlObj.pathname;
   if (filePath === '/' || filePath === '/index.html') {
     const explicitClient = urlObj.searchParams.get('client');
-    const activeSlug = explicitClient || SESSION_STATE.defaultClient || 'bashgid';
-    const clients = getAvailableClients();
-    const targetClient = clients[activeSlug] || clients.bashgid;
-    filePath = targetClient.appPath;
+    if (explicitClient) {
+      const clients = getAvailableClients();
+      const targetClient = clients[explicitClient] || clients.bashgid;
+      filePath = targetClient.appPath;
+    } else {
+      filePath = '/index.html';
+    }
   }
 
   const safePath = path.normalize(decodeURIComponent(filePath)).replace(/^(\.\.[/\\])+/, '');

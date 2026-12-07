@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MAX Mini App</title>
+  <script src="https://st.max.ru/js/max-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -61,13 +62,28 @@
       const params = new URLSearchParams(window.location.search);
       let clientSlug = (params.get('client') || '').trim().toLowerCase();
 
-      const userId =
-        (nativeWebApp &&
-          nativeWebApp.initDataUnsafe &&
-          nativeWebApp.initDataUnsafe.user &&
-          nativeWebApp.initDataUnsafe.user.id) ||
-        params.get('user_id') ||
-        '';
+      function extractUserId() {
+        if (nativeWebApp && nativeWebApp.initDataUnsafe && nativeWebApp.initDataUnsafe.user && nativeWebApp.initDataUnsafe.user.id) {
+          return String(nativeWebApp.initDataUnsafe.user.id);
+        }
+        // Фолбэк: читаем WebAppData из hash или initData, если SDK не успел распарсить
+        try {
+          const rawInit = (nativeWebApp && nativeWebApp.initData) || '';
+          const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+          const webAppData = hashParams.get('WebAppData') || rawInit;
+          if (webAppData) {
+            const inner = new URLSearchParams(webAppData);
+            const userJson = inner.get('user');
+            if (userJson) {
+              const parsed = JSON.parse(userJson);
+              if (parsed && parsed.id) return String(parsed.id);
+            }
+          }
+        } catch (_) {}
+        return params.get('user_id') || '';
+      }
+
+      const userId = extractUserId();
 
       // Всегда запрашиваем актуального клиента с сервера песочницы (без кэша),
       // чтобы один и тот же user_id мог мгновенно переключаться между любыми ?start=... ссылками
