@@ -54,6 +54,26 @@ const CLIENTS_REGISTRY = {
       'Нажмите кнопку «Открыть» ниже:',
     appPath: '/aclinic/index.html',
     proposalPath: '/aclinic/index.html'
+  },
+  dentalhall: {
+    slug: 'dentalhall',
+    name: 'Стоматология «Dental Hall» (dentalhall.ru, г. Уфа)',
+    welcomeText:
+      '🦷 Добро пожаловать в стоматологию «Dental Hall» (ул. Комсомольская, 107)!\n\n' +
+      'Первичная консультация и план лечения — 0 ₽. Запишитесь на удобное время за 30 секунд.\n' +
+      'Нажмите кнопку «Открыть» ниже:',
+    appPath: '/dentalhall/index.html',
+    proposalPath: '/dentalhall/index.html'
+  },
+  appetit: {
+    slug: 'appetit',
+    name: 'Доставка роллов, пиццы и WOK «Аппетит Уфа» (ufa.appetitfood.ru)',
+    welcomeText:
+      '🍣 Добро пожаловать в «АППЕТИТ Уфа» — роллы, пицца и WOK с доставкой за 60 минут!\n\n' +
+      '🎁 Вам начислено 300 приветственных бонусов и доступен промокод ПЕРВЫЙ (−15%).\n' +
+      'Нажмите синюю кнопку «Открыть» ниже, чтобы выбрать блюда:',
+    appPath: '/appetit/index.html',
+    proposalPath: '/appetit/index.html'
   }
 };
 
@@ -114,6 +134,8 @@ function detectClientFromText(rawText) {
   if (t.includes('шаурхан') || t.includes('shaur')) return 'shaurkhan';
   if (t.includes('башгид') || t.includes('bashgid')) return 'bashgid';
   if (t.includes('аклиник') || t.includes('а-клиник') || t.includes('aclinic') || t.includes('клиник')) return 'aclinic';
+  if (t.includes('дентал') || t.includes('dental') || t.includes('стомат')) return 'dentalhall';
+  if (t.includes('аппетит') || t.includes('appetit') || t.includes('ролл')) return 'appetit';
   return null;
 }
 
@@ -197,7 +219,16 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       try {
         const data = JSON.parse(body || '{}');
-        const prefix = data.client === 'bashgid' ? 'BG-' : 'SH-';
+        const prefix =
+          data.client === 'bashgid'
+            ? 'BG-'
+            : data.client === 'appetit'
+            ? 'AP-'
+            : data.client === 'aclinic'
+            ? 'AC-'
+            : data.client === 'dentalhall'
+            ? 'DH-'
+            : 'SH-';
         const orderId = prefix + Math.floor(100 + Math.random() * 900);
         const record = {
           orderId,
