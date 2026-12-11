@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КП для Детского центра «СЛОВО» (Уфа) — Личный кабинет родителя и CRM-бот в мессенджере MAX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --indigo: #6366F1;
+      --indigo-dark: #4F46E5;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --bg-page: #0A0F18;
+      --bg-card: #111827;
+      --bg-surface: #1E293B;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(99, 102, 241, 0.18), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.14), transparent 38%),
+        var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      padding-bottom: 80px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 26px;
+      background: rgba(10, 15, 24, 0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+
+    .badge-max {
+      background: linear-gradient(135deg, #4F46E5, #6366F1);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 99px;
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .btn-outline { background: var(--bg-surface); color: #fff; }
+    .btn-outline:hover { border-color: var(--indigo); }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366F1, #4F46E5);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 34px 22px 0; }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.16) 0%, rgba(245, 158, 11, 0.1) 100%), var(--bg-card);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 24px;
+      padding: 36px;
+      margin-bottom: 30px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #FCD34D;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 { font-size: 30px; font-weight: 900; line-height: 1.2; margin-bottom: 14px; max-width: 860px; }
+    .hero p.lead { font-size: 15.5px; color: #CBD5E1; max-width: 780px; margin-bottom: 22px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .kpi-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .kpi-card strong { display: block; font-size: 22px; font-weight: 900; color: #A5B4FC; margin-bottom: 4px; }
+    .kpi-card span { font-size: 12.5px; color: var(--text-muted); }
+
+    h2.sec-title {
+      font-size: 23px;
+      font-weight: 900;
+      margin: 38px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .card h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+    .card p { font-size: 13.5px; color: var(--text-muted); }
+
+    /* CALCULATOR */
+    .calc-wrap {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(99, 102, 241, 0.1)), var(--bg-card);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 22px;
+      padding: 26px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 26px;
+      align-items: center;
+    }
+    .slider-row { margin-bottom: 16px; }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+    .slider-label span.val { color: #34D399; }
+    input[type="range"] { width: 100%; accent-color: #10B981; cursor: pointer; }
+
+    .calc-result {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .calc-result .big { font-size: 32px; font-weight: 900; color: #34D399; margin: 6px 0 12px; }
+    .calc-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 7px 0;
+      border-top: 1px solid var(--border);
+      color: #CBD5E1;
+    }
+
+    /* ARCHITECTURE */
+    .arch-flow {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .arch-step {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .arch-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #C7D2FE;
+      background: rgba(99, 102, 241, 0.25);
+      padding: 3px 9px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+
+    /* TARIFFS */
+    .tariff {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .tariff.featured {
+      border: 2px solid var(--indigo);
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.14) 0%, var(--bg-card) 45%);
+    }
+    .tariff-badge {
+      position: absolute;
+      top: -12px;
+      right: 18px;
+      background: linear-gradient(135deg, #6366F1, #4F46E5);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 99px;
+    }
+    .tariff .price { font-size: 28px; font-weight: 900; margin: 10px 0 4px; color: #fff; }
+    .tariff .term { font-size: 12.5px; color: #A5B4FC; font-weight: 700; margin-bottom: 14px; }
+    .tariff ul { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; flex: 1; }
+    .tariff li { font-size: 13px; color: #CBD5E1; padding-left: 20px; position: relative; }
+    .tariff li::before { content: "✓"; position: absolute; left: 0; color: #34D399; font-weight: 800; }
+
+    /* FAQ */
+    .faq-list { display: flex; flex-direction: column; gap: 10px; }
+    details.faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+    details.faq-item[open] { border-color: rgba(99, 102, 241, 0.5); }
+    details.faq-item summary {
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    details.faq-item summary::after { content: "+"; font-size: 20px; color: #A5B4FC; font-weight: 700; }
+    details.faq-item[open] summary::after { content: "−"; }
+    details.faq-item .faq-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: #CBD5E1;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 860px) {
+      .kpi-grid, .grid-3, .grid-2, .calc-wrap, .arch-flow { grid-template-columns: 1fr; }
+      .hero { padding: 24px; }
+      .hero h1 { font-size: 23px; }
+    }
+
+    @media print {
+      body { background: #fff !important; color: #111 !important; padding: 0; }
+      .topbar { display: none !important; }
+      .hero, .card, .calc-wrap, .tariff, details.faq-item, .arch-step {
+        background: #fff !important;
+        color: #111 !important;
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+      }
+      .hero p, .card p, .tariff li, .faq-body, .kpi-card span { color: #334155 !important; }
+      .kpi-card strong, .tariff .price, .calc-result .big { color: #1E293B !important; }
+      details.faq-item { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="badge-max">MAX Mini App • КП</span>
+      <strong style="font-size:14px;">Детский центр «СЛОВО» (г. Уфа, Инорс)</strong>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-outline" href="index.html">📱 Открыть живое демо</a>
+      <button class="btn btn-primary" onclick="window.print()">🖨 Скачать / Печать в PDF</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="eyebrow">Коммерческое предложение • 2026 • Для ДЦ «СЛОВО» (slovoufa.ru)</div>
+      <h1>Личный кабинет родителя и авто-бот внутри мессенджера MAX с интеграцией в вашу CRM</h1>
+      <p class="lead">
+        Родители учеников Инорса уже открывают MAX каждый день из-за школьных чатов.
+        Мы превратим ваш канал в MAX в полноценный сервис: расписание и трекер продлёнки, перенос занятий и заморозка по справке в 1 клик, продление абонементов по СБП (−5%) и <strong>бесплатные авто-напоминания</strong> вместо платных SMS и WhatsApp-шлюзов.
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <strong>0 ₽ / мес</strong>
+          <span>за уведомления и пуши в MAX вместо SMS и Wazzup</span>
+        </div>
+        <div class="kpi-card">
+          <strong>−70%</strong>
+          <span>рутинных переписок администратора по переносам и оплатам</span>
+        </div>
+        <div class="kpi-card">
+          <strong>+15–25%</strong>
+          <span>рост продлений абонементов за счёт кнопки СБП в чате</span>
+        </div>
+        <div class="kpi-card">
+          <strong>7–14 дней</strong>
+          <span>запуск под ключ с подключением к amoCRM / Bitrix24 / Мой Класс</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЧТО РЕШАЕТ ДЛЯ СЛОВО -->
+    <h2 class="sec-title">🎯 Какие задачи решает Mini App в «Слово»</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>🎒 Трекер продлёнки и спокойствие мам</h3>
+        <p>Педагог отмечает статус в 1 клик → родителю в MAX мгновенно приходит сообщение: «Амир забран из школы №74, пообедал, уроки сделаны». Ноль тревожных звонков администратору.</p>
+      </div>
+      <div class="card">
+        <h3>🔄 Переносы и справки без ночных чатов</h3>
+        <p>Ребёнок заболел? Мама сама выбирает окно для отработки или прикрепляет фото справки для заморозки. Данные сразу улетают в карточку ребёнка в вашей CRM.</p>
+      </div>
+      <div class="card">
+        <h3>💳 Продление абонемента по СБП в 2 клика</h3>
+        <p>За 1–2 занятия до конца абонемента бот сам присылает напоминание с кнопкой оплаты по СБП (комиссия 0.4–0.7% вместо 2.5% эквайринга) и чеком по 54-ФЗ.</p>
+      </div>
+    </div>
+
+    <!-- КАЛЬКУЛЯТОР -->
+    <h2 class="sec-title">🧮 Калькулятор экономии и дополнительной выручки</h2>
+    <div class="calc-wrap">
+      <div>
+        <div class="slider-row">
+          <div class="slider-label"><span>Активных учеников (оба филиала)</span><span class="val" id="vKids">140 чел.</span></div>
+          <input type="range" id="rKids" min="40" max="400" step="10" value="140">
+        </div>
+        <div class="slider-row">
+          <div class="slider-label"><span>Средний чек абонемента / продлёнки</span><span class="val" id="vCheck">5 500 ₽</span></div>
+          <input type="range" id="rCheck" min="2500" max="15000" step="500" value="5500">
+        </div>
+        <div class="slider-row">
+          <div class="slider-label"><span>Расходы на SMS / WhatsApp-рассылки сейчас</span><span class="val" id="vSms">8 000 ₽/мес</span></div>
+          <input type="range" id="rSms" min="0" max="30000" step="1000" value="8000">
+        </div>
+        <div class="slider-row" style="margin-bottom:0;">
+          <div class="slider-label"><span>Сохранено от оттока за счёт авто-продлений</span><span class="val" id="vRet">10% учеников</span></div>
+          <input type="range" id="rRet" min="3" max="20" step="1" value="10">
+        </div>
+      </div>
+      <div class="calc-result">
+        <div style="font-size:12.5px; color:#94A3B8; font-weight:700;">ПРОГНОЗ ЭФФЕКТА В МЕСЯЦ</div>
+        <div class="big" id="resMonth">+85 000 ₽</div>
+        <div class="calc-line"><span>Доп. выручка от продлений</span><strong id="resExt">77 000 ₽</strong></div>
+        <div class="calc-line"><span>Экономия на SMS / Wazzup</span><strong id="resSms">8 000 ₽</strong></div>
+        <div class="calc-line"><span>Экономия эквайринга (СБП)</span><strong id="resSbp">~11 550 ₽</strong></div>
+        <div class="calc-line"><span>Окупаемость тарифа «Бизнес + CRM»</span><strong style="color:#FCD34D;" id="resPayback">~1.5 мес.</strong></div>
+      </div>
+    </div>
+
+    <!-- АРХИТЕКТУРА И CRM -->
+    <h2 class="sec-title">🔌 Как бот и Mini App подключаются к вашей базе и CRM</h2>
+    <div class="card">
+      <p style="margin-bottom:14px; color:#CBD5E1;">
+        Мы не ломаем ваши текущие процессы и не заставляем администраторов переносить базу.
+        Mini App подключается к <strong>любой вашей текущей CRM</strong> (<strong>amoCRM, Bitrix24, Мой Класс, AlfaCRM, Параплан</strong>) — либо работает автономно поверх Google Таблиц, если CRM пока нет.
+      </p>
+      <div class="arch-flow">
+        <div class="arch-step">
+          <span class="arch-num">ШАГ 1 • ПРИВЯЗКА</span>
+          <h3 style="font-size:14.5px; margin-bottom:6px;">Вход без паролей по телефону</h3>
+          <p style="font-size:12.5px;">Родитель 1 раз жмёт «Поделиться номером» в MAX (или переходит по персональной ссылке из CRM). Сервер находит карточку в вашей CRM и сохраняет <code>max_user_id</code>.</p>
+        </div>
+        <div class="arch-step">
+          <span class="arch-num">ШАГ 2 • ДАННЫЕ И ЗАЯВКИ</span>
+          <h3 style="font-size:14.5px; margin-bottom:6px;">Двусторонний обмен по API</h3>
+          <p style="font-size:12.5px;">Записи на диагностику, переносы, справки и оплаты СБП автоматически создают/обновляют сделки и контакты в amoCRM / Bitrix24 / Мой Класс.</p>
+        </div>
+        <div class="arch-step">
+          <span class="arch-num">ШАГ 3 • БЕСПЛАТНЫЕ ПУШИ</span>
+          <h3 style="font-size:14.5px; margin-bottom:6px;">Вебхуки из CRM в чат MAX</h3>
+          <p style="font-size:12.5px;">Сменили этап сделки в CRM («Забран из школы», «Осталось 1 занятие», «Напоминание за 24 ч») — бот мгновенно и бесплатно отправляет родителю сообщение в MAX.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ТАРИФЫ -->
+    <h2 class="sec-title">💼 Тарифы запуска под ключ</h2>
+    <div class="grid-3">
+      <div class="tariff">
+        <h3>Старт</h3>
+        <div class="price">69 000 ₽</div>
+        <div class="term">Срок: 5–7 дней • без сложной CRM</div>
+        <ul>
+          <li>Брендированный Mini App «Слово» в MAX</li>
+          <li>Каталог всех курсов и запись на диагностику 0 ₽</li>
+          <li>Заявки, переносы и фото справок в чат администратора + Google Таблицу</li>
+          <li>Оплата абонементов по СБП</li>
+          <li>Запуск на российском сервере (152-ФЗ)</li>
+        </ul>
+        <a class="btn btn-outline" href="index.html" style="justify-content:center;">Посмотреть демо</a>
+      </div>
+
+      <div class="tariff featured">
+        <span class="tariff-badge">РЕКОМЕНДУЕМ</span>
+        <h3>Бизнес + CRM</h3>
+        <div class="price">139 000 ₽</div>
+        <div class="term">Срок: 10–14 дней • полная автоматизация</div>
+        <ul>
+          <li>Всё из тарифа «Старт» + кабинет на нескольких детей</li>
+          <li>Двусторонняя интеграция по API с <strong>amoCRM / Bitrix24 / Мой Класс / AlfaCRM</strong></li>
+          <li>Авто-синхронизация остатка занятий и расписания</li>
+          <li>Бесплатные авто-напоминания в MAX по вебхукам из CRM</li>
+          <li>Трекер продлёнки (отметки «Забран из школы / Уроки»)</li>
+          <li>Онлайн-оплата СБП + авто-чеки 54-ФЗ</li>
+        </ul>
+        <a class="btn btn-primary" href="index.html" style="justify-content:center;">Протестировать связку с CRM</a>
+      </div>
+
+      <div class="tariff">
+        <h3>Сеть MAX Pro</h3>
+        <div class="price">209 000 ₽</div>
+        <div class="term">Срок: 14–21 день • максимум возможностей</div>
+        <ul>
+          <li>Всё из тарифа «Бизнес + CRM»</li>
+          <li>Двусторонний чат менеджера с родителем прямо из окна сделки (Открытые линии Bitrix24 / Чаты amoCRM)</li>
+          <li>Реферальная программа «Приведи друга в Инорсе»</li>
+          <li>Личный кабинет педагога для быстрой отметки посещаемости</li>
+          <li>3 месяца приоритетной поддержки включено</li>
+        </ul>
+        <a class="btn btn-outline" href="index.html" style="justify-content:center;">Обсудить проект</a>
+      </div>
+    </div>
+
+    <!-- FAQ: ОТВЕТЫ НА ВСЕ ВОПРОСЫ -->
+    <h2 class="sec-title">❓ Ответы на все частые вопросы (база, безопасность, CRM, оплата)</h2>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>1. Где хранится база клиентов и соблюдается ли закон 152-ФЗ о персональных данных?</summary>
+        <div class="faq-body">
+          <strong>Основная база клиентов никуда не переезжает</strong> — она по-прежнему хранится в вашей CRM (amoCRM, Bitrix24, Мой Класс или AlfaCRM), полностью под вашим контролем.<br><br>
+          Наш сервер-мост (который связывает MAX и CRM) размещается на <strong>российском VPS-сервере в РФ</strong> (например, Timeweb Cloud / Selectel с сертифицированными дата-центрами в Москве/СПб), что полностью соответствует требованиям <strong>152-ФЗ</strong>. На сервере-мосте хранится только техническая связка (<code>max_user_id ↔ ID контакта в CRM</code>) и временный кэш расписания для мгновенной загрузки Mini App.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>2. Как именно бот MAX привязывается к amoCRM или Bitrix24?</summary>
+        <div class="faq-body">
+          <strong>Bitrix24:</strong> подключается за 10 минут через Входящий и Исходящий вебхуки (REST API) или локальное приложение. Для двусторонней переписки менеджеров подключается коннектор «Открытые линии».<br><br>
+          <strong>amoCRM:</strong> подключается через долгосрочный токен API v4 (действует до 5 лет, не «отваливается») + триггеры Digital Pipeline для отправки бесплатных уведомлений клиенту при смене этапа сделки.<br><br>
+          <strong>Специализированные CRM (Мой Класс, AlfaCRM, Параплан, YCLIENTS):</strong> подключаются через их официальные REST API и вебхуки — мы подтягиваем прямо оттуда баланс занятий, группы и расписание.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>3. А если у нас сейчас нет CRM (ведём базу в Excel / Google Таблицах)?</summary>
+        <div class="faq-body">
+          Это вообще не проблема. На тарифе «Старт» Mini App работает автономно: все заявки, переносы, фото справок и оплаты падают администратору в рабочий чат MAX и автоматически записываются в структурированную Google Таблицу (или нашу лёгкую админ-панель). Когда вы решите внедрить amoCRM / Bitrix24 / Мой Класс — мы просто подключим коннектор без переделки Mini App.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>4. Кто владеет базой, ботом в MAX и кодом после оплаты?</summary>
+        <div class="faq-body">
+          <strong>100% прав принадлежат вам.</strong> Бот MAX регистрируется на ваш официальный аккаунт компании, сервер и домен оформляются на вас (мы помогаем всё настроить под ключ), а весь исходный код Mini App и моста передаётся вам. Вы не привязаны к «аренде чужого конструктора» с ежемесячными поборами за каждого ученика.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>5. Сколько стоит содержание системы после запуска?</summary>
+        <div class="faq-body">
+          • <strong>Уведомления и рассылки в MAX:</strong> 0 ₽ (бесплатно, без платы за каждое сообщение).<br>
+          • <strong>Российский сервер (VPS) + домен с SSL:</strong> ~500–900 ₽/мес (платите напрямую хостинг-провайдеру).<br>
+          • <strong>Техподдержка и обновления (по желанию):</strong> от 5 000 ₽/мес (мониторинг 24/7, мелкие правки курсов/тарифов, консультации администраторов). Первый месяц поддержки — бесплатно!
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>6. Как работает оплата по СБП и выдача чеков по 54-ФЗ?</summary>
+        <div class="faq-body">
+          Мы подключаем ваш действующий расчётный счёт через СБП (ЮKassa, Т-Банк, Сбер, Альфа-Банк или Точка — комиссия всего <strong>0.4–0.7%</strong> вместо 2.2–2.8% за карты). Деньги приходят напрямую на ваш расчётный счёт. Онлайн-чек по 54-ФЗ формируется вашей облачной кассой (или встроенным решением банка) и автоматически приходит родителю.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>7. У нас уже есть группа ВК, сайт и канал в MAX — зачем ещё Mini App?</summary>
+        <div class="faq-body">
+          Канал в MAX — это просто лента новостей. В нём родитель не может посмотреть остаток занятий, перенести урок в 23:00 или оплатить абонемент в 2 клика. Сайт и личный кабинет CRM требуют помнить ссылку и пароль. А <strong>Mini App открывается прямо внутри MAX одной кнопкой</strong> — без логинов и паролей, там же, где мама уже читает школьный чат.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>8. Что будет, если CRM временно «ляжет» или мы решим сменить CRM в будущем?</summary>
+        <div class="faq-body">
+          Благодаря нашему промежуточному серверу-мосту с очередью задач, <strong>ни одна заявка и оплата не потеряется</strong> — сервер сохранит её локально и отправит в CRM, как только она восстановится. А если через год вы перейдёте, например, с таблиц на amoCRM или с Bitrix24 на Мой Класс — сам Mini App для родителей не изменится, мы просто заменим модуль-адаптер на сервере.
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    const rKids = document.getElementById('rKids');
+    const rCheck = document.getElementById('rCheck');
+    const rSms = document.getElementById('rSms');
+    const rRet = document.getElementById('rRet');
+
+    function recalc() {
+      const kids = +rKids.value;
+      const check = +rCheck.value;
+      const sms = +rSms.value;
+      const retPct = +rRet.value;
+
+      document.getElementById('vKids').textContent = kids + ' чел.';
+      document.getElementById('vCheck').textContent = check.toLocaleString('ru-RU') + ' ₽';
+      document.getElementById('vSms').textContent = sms.toLocaleString('ru-RU') + ' ₽/мес';
+      document.getElementById('vRet').textContent = retPct + '% учеников';
+
+      const extraRev = Math.round(kids * (retPct / 100) * check);
+      const sbpSave = Math.round(kids * check * 0.015);
+      const total = extraRev + sms;
+      const paybackMonths = (139000 / Math.max(1, total + sbpSave)).toFixed(1);
+
+      document.getElementById('resMonth').textContent = '+' + total.toLocaleString('ru-RU') + ' ₽';
+      document.getElementById('resExt').textContent = extraRev.toLocaleString('ru-RU') + ' ₽';
+      document.getElementById('resSms').textContent = sms.toLocaleString('ru-RU') + ' ₽';
+      document.getElementById('resSbp').textContent = '~' + sbpSave.toLocaleString('ru-RU') + ' ₽';
+      document.getElementById('resPayback').textContent = '~' + paybackMonths + ' мес.';
+    }
+
+    [rKids, rCheck, rSms, rRet].forEach(el => el.addEventListener('input', recalc));
+    recalc();
+  </script>
+</body>
+</html>

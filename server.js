@@ -74,6 +74,16 @@ const CLIENTS_REGISTRY = {
       'Нажмите синюю кнопку «Открыть» ниже, чтобы выбрать блюда:',
     appPath: '/appetit/index.html',
     proposalPath: '/appetit/index.html'
+  },
+  slovo: {
+    slug: 'slovo',
+    name: 'Детский центр развития «СЛОВО» (slovoufa.ru, г. Уфа)',
+    welcomeText:
+      '🎓 Добро пожаловать в Детский центр «СЛОВО» (г. Уфа, Инорс)!\n\n' +
+      'Личный кабинет родителя: расписание, трекер продлёнки, перенос занятий, оплата абонементов по СБП (−5%) и запись на диагностику 0 ₽.\n' +
+      'Нажмите кнопку «Открыть» ниже:',
+    appPath: '/slovo/index.html',
+    proposalPath: '/slovo/proposal.html'
   }
 };
 
@@ -136,6 +146,7 @@ function detectClientFromText(rawText) {
   if (t.includes('аклиник') || t.includes('а-клиник') || t.includes('aclinic') || t.includes('клиник')) return 'aclinic';
   if (t.includes('дентал') || t.includes('dental') || t.includes('стомат')) return 'dentalhall';
   if (t.includes('аппетит') || t.includes('appetit') || t.includes('ролл')) return 'appetit';
+  if (t.includes('слово') || t.includes('slovo') || t.includes('детск')) return 'slovo';
   return null;
 }
 
@@ -231,6 +242,8 @@ const server = http.createServer((req, res) => {
             ? 'AC-'
             : data.client === 'dentalhall'
             ? 'DH-'
+            : data.client === 'slovo'
+            ? 'SL-'
             : 'SH-';
         const orderId = prefix + Math.floor(100 + Math.random() * 900);
         const record = {
