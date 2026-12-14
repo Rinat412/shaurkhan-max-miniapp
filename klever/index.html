@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Клевер Кидс • Личный кабинет родителя</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teal: #0F766E;
+      --teal-dark: #115E59;
+      --teal-bright: #14B8A6;
+      --teal-soft: #CCFBF1;
+      --teal-tint: #F0FDFA;
+      --amber: #F59E0B;
+      --amber-soft: #FEF3C7;
+      --amber-dark: #B45309;
+      --emerald: #059669;
+      --emerald-soft: #D1FAE5;
+      --rose: #E11D48;
+      --rose-soft: #FFE4E6;
+      --indigo: #4F46E5;
+      --indigo-soft: #EEF2FF;
+      --bg: #F4F7F6;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --radius: 18px;
+      --shadow: 0 2px 14px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 118, 110, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: 88px;
+      position: relative;
+    }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg, #0F766E 0%, #0D9488 60%, #115E59 100%);
+      color: #fff;
+      padding: 15px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      box-shadow: 0 4px 20px rgba(15, 118, 110, 0.22);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .brand-left { display: flex; align-items: center; gap: 11px; }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FDE047, #F59E0B);
+      color: #0F172A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-info h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .verified-badge {
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ECFDF5;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    .brand-info p { font-size: 11.5px; color: #CCFBF1; margin-top: 2px; }
+
+    .header-actions { display: flex; gap: 8px; }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.26); }
+
+    /* CHILD SWITCHER */
+    .child-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .child-chip {
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: #E2E8F0;
+      border-radius: 13px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .child-chip.active {
+      background: #FFFFFF;
+      color: var(--text);
+      border-color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .child-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .child-chip.active .child-avatar { background: var(--teal-tint); }
+
+    .child-meta strong { display: block; font-size: 13px; font-weight: 800; line-height: 1.15; }
+    .child-meta span { display: block; font-size: 11px; opacity: 0.85; margin-top: 1px; }
+    .child-chip.active .child-meta span { color: var(--muted); opacity: 1; }
+
+    /* MAIN CONTENT */
+    .content { padding: 14px 14px 18px; }
+    .tab-pane { display: none; animation: fadeIn 0.2s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 16px 2px 9px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .section-title .sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 11px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    /* SUBSCRIPTION CARD */
+    .sub-card {
+      background: linear-gradient(145deg, #0F172A 0%, #134E4A 100%);
+      color: #fff;
+      border: none;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .sub-card::after {
+      content: '';
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.32), transparent 70%);
+      top: -40px;
+      right: -30px;
+      pointer-events: none;
+    }
+
+    .sub-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .sub-title { font-size: 11.5px; color: #99F6E4; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .sub-name { font-size: 16.5px; font-weight: 800; margin-top: 3px; }
+    .sub-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: rgba(254, 243, 199, 0.18);
+      color: #FDE68A;
+      border: 1px solid rgba(253, 230, 138, 0.3);
+      white-space: nowrap;
+    }
+    .sub-badge.ok {
+      background: rgba(16, 185, 129, 0.22);
+      color: #A7F3D0;
+      border-color: rgba(167, 243, 208, 0.3);
+    }
+
+    .sub-progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      position: relative;
+      z-index: 1;
+    }
+    .sub-progress-row strong { font-size: 20px; font-weight: 800; }
+    .sub-progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .sub-progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #2DD4BF, #FDE047);
+      transition: width 0.35s ease;
+    }
+
+    .sub-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .sub-pill {
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      color: #E2E8F0;
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+    .sub-pill.med { background: rgba(16, 185, 129, 0.2); color: #A7F3D0; }
+
+    .sub-actions {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* BUTTONS */
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-amber { background: linear-gradient(135deg, #F59E0B, #EA580C); color: #fff; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3); }
+    .btn-glass { background: rgba(255, 255, 255, 0.15); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); }
+    .btn-primary { background: linear-gradient(135deg, #0F766E, #0D9488); color: #fff; box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22); }
+    .btn-soft { background: var(--teal-tint); color: var(--teal-dark); border: 1px solid #99F6E4; }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-rose-soft { background: var(--rose-soft); color: var(--rose); }
+    .btn-sm { padding: 7px 10px; font-size: 11.5px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    /* LIVE TRACKER / DIARY */
+    .tracker-card {
+      background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 55%);
+      border-color: #99F6E4;
+    }
+    .tracker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .tracker-head h3 { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25); }
+      50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0.05); }
+    }
+
+    .steps-list { display: flex; flex-direction: column; gap: 8px; }
+    .step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: #F8FAFC;
+      color: var(--muted);
+    }
+    .step-row.done { background: #ECFDF5; color: #065F46; font-weight: 600; }
+    .step-row.current { background: #FEF3C7; color: #92400E; font-weight: 700; border: 1px solid #FDE68A; }
+
+    .diary-note {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #78350F;
+      margin-top: 8px;
+    }
+
+    /* LESSONS */
+    .lesson-card { padding: 13px; }
+    .lesson-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .lesson-date {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--teal);
+      background: var(--teal-tint);
+      padding: 3px 8px;
+      border-radius: 7px;
+      display: inline-block;
+      margin-bottom: 5px;
+    }
+    .lesson-title { font-size: 14.5px; font-weight: 800; color: var(--text); }
+    .lesson-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .lesson-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .lesson-status.active { background: var(--emerald-soft); color: var(--emerald); }
+    .lesson-status.moved { background: var(--indigo-soft); color: var(--indigo); }
+    .lesson-status.frozen { background: var(--amber-soft); color: var(--amber-dark); }
+    .lesson-status.trial { background: #FCE7F3; color: #BE185D; }
+
+    .lesson-actions {
+      display: flex;
+      gap: 7px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #F1F5F9;
+    }
+    .lesson-actions .btn { flex: 1; }
+
+    /* STARS / ACHIEVEMENTS */
+    .stars-card {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border-color: #FDE68A;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .stars-ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.2);
+      flex-shrink: 0;
+    }
+    .stars-body strong { font-size: 13.5px; font-weight: 800; color: #78350F; display: block; }
+    .stars-body p { font-size: 12px; color: #92400E; line-height: 1.4; margin-top: 2px; }
+
+    /* FILTERS & COURSES */
+    .filter-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 99px;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .filter-chip.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    .course-card { padding: 14px; }
+    .course-head { display: flex; gap: 11px; align-items: flex-start; margin-bottom: 9px; }
+    .course-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--teal-tint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .course-head h3 { font-size: 14.5px; font-weight: 800; line-height: 1.25; }
+    .course-desc { font-size: 12px; color: var(--muted); line-height: 1.4; margin-top: 3px; }
+    .course-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      background: #F1F5F9;
+      color: #475569;
+      padding: 3px 8px;
+      border-radius: 7px;
+    }
+    .tag.hot { background: #FFF7ED; color: #C2410C; }
+    .course-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid #F1F5F9;
+      gap: 10px;
+    }
+    .price-block strong { font-size: 15px; font-weight: 800; color: var(--text); display: block; }
+    .price-block span { font-size: 11px; color: var(--emerald); font-weight: 700; }
+
+    /* PAY SWITCHER & TARIFFS */
+    .pay-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 12px;
+    }
+    .pay-opt {
+      border: none;
+      background: transparent;
+      padding: 9px 8px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pay-opt.active {
+      background: #fff;
+      color: var(--teal-dark);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .tariff-card { position: relative; border: 1.5px solid var(--border); }
+    .tariff-card.hit {
+      border-color: var(--teal);
+      background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 45%);
+    }
+    .hit-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--teal);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+    .tariff-price-row { display: flex; align-items: baseline; gap: 8px; margin: 8px 0; }
+    .tariff-price-row strong { font-size: 21px; font-weight: 900; color: var(--text); }
+    .tariff-price-row del { font-size: 13px; color: var(--muted); }
+    .sbp-note {
+      font-size: 11.5px;
+      color: var(--emerald);
+      font-weight: 700;
+      background: var(--emerald-soft);
+      padding: 4px 9px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    /* MESSAGES FEED */
+    .chat-bubble {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px 16px 16px 4px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .chat-bubble.new-msg {
+      border-color: #99F6E4;
+      background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 35%);
+    }
+    .chat-bubble .sender {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--teal);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .chat-bubble p { font-size: 12.8px; line-height: 1.45; color: var(--text); }
+    .chat-actions { display: flex; gap: 7px; margin-top: 9px; }
+    .bot-inline-btn {
+      flex: 1;
+      text-align: center;
+      padding: 8px 10px;
+      background: var(--teal-tint);
+      color: var(--teal-dark);
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #CCFBF1;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .bot-inline-btn.secondary { background: #F1F5F9; color: var(--text); border-color: var(--border); }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 7px 6px 11px;
+      z-index: 30;
+    }
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 2px;
+      font-family: inherit;
+      position: relative;
+    }
+    .nav-btn .ico { font-size: 20px; line-height: 1; }
+    .nav-btn.active { color: var(--teal); }
+    .nav-badge {
+      position: absolute;
+      top: 0;
+      right: calc(50% - 20px);
+      background: var(--rose);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      border: 2px solid #fff;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px 26px;
+      max-height: 88vh;
+      overflow-y: auto;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 13px;
+    }
+    .modal-head h3 { font-size: 16.5px; font-weight: 800; }
+    .close-x {
+      width: 32px;
+      height: 32px;
+      border-radius: 99px;
+      border: none;
+      background: #F1F5F9;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .form-control {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      background: #fff;
+    }
+    .form-control:focus { border-color: var(--teal); }
+
+    .slot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .slot-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+    }
+    .slot-btn.active { background: var(--teal-tint); border-color: var(--teal); color: var(--teal-dark); }
+
+    .bank-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .bank-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 11px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+    }
+    .bank-btn.active { border-color: var(--teal); background: var(--teal-tint); color: var(--teal-dark); }
+
+    .upload-box {
+      border: 1.5px dashed #94A3B8;
+      border-radius: 13px;
+      padding: 14px;
+      text-align: center;
+      background: #F8FAFC;
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .upload-box.attached {
+      border-color: var(--emerald);
+      background: #ECFDF5;
+      color: #065F46;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-90px);
+      background: #0F172A;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+      z-index: 90;
+      transition: transform 0.25s ease;
+      max-width: 92%;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">Готово!</div>
+
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="brand-logo">🍀</div>
+          <div class="brand-info">
+            <h1>Клевер Кидс <span class="verified-badge">✓ Центр</span></h1>
+            <p>пр. Солнечный, 24 • ул. Парковая, 12</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" onclick="openSupportModal()" title="Написать администратору">💬</button>
+          <a class="icon-btn" href="tel:+78005551234" title="Позвонить в центр">📞</a>
+        </div>
+      </div>
+
+      <!-- Переключатель детей -->
+      <div class="child-switcher" id="childSwitcher"></div>
+    </header>
+
+    <main class="content">
+      <!-- TAB 1: КАБИНЕТ РОДИТЕЛЯ -->
+      <section class="tab-pane active" id="tab-home">
+        <!-- Абонемент -->
+        <div class="card sub-card" id="subCard"></div>
+
+        <!-- Живой статус дня / Трекер продлёнки -->
+        <div class="card tracker-card" id="trackerCard"></div>
+
+        <!-- Ближайшие занятия -->
+        <div class="section-title">
+          <span>📅 Ближайшие занятия</span>
+          <span class="sub" id="branchLabel">пр. Солнечный, 24</span>
+        </div>
+        <div id="lessonsList"></div>
+
+        <!-- Успехи недели -->
+        <div class="section-title">
+          <span>⭐ Успехи на этой неделе</span>
+          <span class="sub">От педагога</span>
+        </div>
+        <div class="card stars-card" id="starsCard"></div>
+      </section>
+
+      <!-- TAB 2: ЗАНЯТИЯ И ПРОБНОЕ -->
+      <section class="tab-pane" id="tab-courses">
+        <div class="section-title" style="margin-top:2px;">
+          <span>🎓 Направления и кружки</span>
+          <span class="sub">Пробное — 0 ₽</span>
+        </div>
+        <div class="filter-row" id="courseFilters">
+          <button class="filter-chip active" data-cat="all">Все</button>
+          <button class="filter-chip" data-cat="preschool">3–6 лет</button>
+          <button class="filter-chip" data-cat="school">7–12 лет</button>
+          <button class="filter-chip" data-cat="creative">IT и творчество</button>
+          <button class="filter-chip" data-cat="sport">Плавание и спорт</button>
+        </div>
+        <div id="coursesList"></div>
+      </section>
+
+      <!-- TAB 3: АБОНЕМЕНТЫ И СБП -->
+      <section class="tab-pane" id="tab-subs">
+        <div class="section-title" style="margin-top:2px;">
+          <span>💳 Абонементы</span>
+          <span class="sub" id="subsChildName">для Тимофея</span>
+        </div>
+        <div class="pay-toggle">
+          <button class="pay-opt active" id="paySbpBtn" onclick="setPayMethod('sbp')">⚡ Оплата по СБП</button>
+          <button class="pay-opt" id="payCardBtn" onclick="setPayMethod('card')">💳 Банковская карта</button>
+        </div>
+        <div id="tariffsList"></div>
+      </section>
+
+      <!-- TAB 4: СООБЩЕНИЯ ОТ ЦЕНТРА -->
+      <section class="tab-pane" id="tab-messages">
+        <div class="section-title" style="margin-top:2px;">
+          <span>🔔 Сообщения от «Клевер Кидс»</span>
+          <span class="sub">В чате MAX</span>
+        </div>
+        <div id="messagesList"></div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="home">
+        <span class="ico">🏠</span>
+        <span>Кабинет</span>
+      </button>
+      <button class="nav-btn" data-tab="courses">
+        <span class="ico">🎨</span>
+        <span>Занятия</span>
+      </button>
+      <button class="nav-btn" data-tab="subs">
+        <span class="ico">💳</span>
+        <span>Абонементы</span>
+      </button>
+      <button class="nav-btn" data-tab="messages">
+        <span class="ico">🔔</span>
+        <span>Сообщения</span>
+        <span class="nav-badge" id="msgBadge" style="display:none;">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: ПЕРЕНОС / СПРАВКА -->
+  <div class="modal-backdrop" id="moveModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="moveModalTitle">Перенос занятия</h3>
+        <button class="close-x" onclick="closeModal('moveModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Выберите удобное окно для отработки</label>
+        <div class="slot-grid" id="moveSlots"></div>
+      </div>
+      <div class="form-group">
+        <label>Или заморозьте занятие по медсправке</label>
+        <div class="upload-box" id="certUploadBox" onclick="attachCertDemo()">
+          📎 Нажмите, чтобы прикрепить фото справки
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="confirmMove()">Перенести занятие</button>
+        <button class="btn btn-soft" style="flex:1;" onclick="confirmFreeze()">Заморозить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ЗАПИСЬ НА ПРОБНОЕ -->
+  <div class="modal-backdrop" id="trialModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="trialModalTitle">Пробное занятие — 0 ₽</h3>
+        <button class="close-x" onclick="closeModal('trialModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Филиал</label>
+        <select class="form-control" id="trialBranch">
+          <option>пр. Солнечный, 24</option>
+          <option>ул. Парковая, 12</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Для кого записываем</label>
+        <select class="form-control" id="trialChild"></select>
+      </div>
+      <div class="form-group">
+        <label>Выберите удобный день и время</label>
+        <div class="slot-grid" id="trialSlots"></div>
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="confirmTrial()">Записаться бесплатно (0 ₽)</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ОПЛАТА СБП -->
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Оплата абонемента</h3>
+        <button class="close-x" onclick="closeModal('payModal')">✕</button>
+      </div>
+      <div class="card" style="background:#F8FAFC; margin-bottom:12px;">
+        <div style="font-size:12px; color:var(--muted);">Выбранный абонемент</div>
+        <div style="font-size:15.5px; font-weight:800; margin-top:2px;" id="payTariffTitle">8 занятий</div>
+        <div style="font-size:19px; font-weight:900; color:var(--teal-dark); margin-top:4px;" id="payTariffAmount">6 080 ₽</div>
+      </div>
+      <div class="form-group">
+        <label>Выберите банк для быстрой оплаты</label>
+        <div class="bank-grid" id="bankGrid">
+          <button class="bank-btn active" data-bank="Т-Банк">🟡 Т-Банк</button>
+          <button class="bank-btn" data-bank="Сбербанк">🟢 Сбербанк</button>
+          <button class="bank-btn" data-bank="Альфа-Банк">🔴 Альфа-Банк</button>
+          <button class="bank-btn" data-bank="ВТБ">🔵 ВТБ</button>
+        </div>
+      </div>
+      <button class="btn btn-amber btn-block" onclick="confirmPayment()">⚡ Оплатить сейчас</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ВОПРОС АДМИНИСТРАТОРУ -->
+  <div class="modal-backdrop" id="supportModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Написать администратору</h3>
+        <button class="close-x" onclick="closeModal('supportModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Быстрый вопрос или сообщение</label>
+        <textarea class="form-control" id="supportText" rows="3" placeholder="Например: можно ли сегодня забрать Тимофея в 18:15?"></textarea>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="sendSupportMessage()">Отправить администратору</button>
+    </div>
+  </div>
+
+  <script src="max-bridge.js"></script>
+  <script>
+    const STATE = {
+      activeChildId: 'timofey',
+      activeCat: 'all',
+      payMethod: 'sbp',
+      selectedBank: 'Т-Банк',
+      unreadMessages: 1,
+      moveTargetIdx: null,
+      selectedMoveSlot: 'Сб, 11:00',
+      certAttached: false,
+      selectedTrialCourse: null,
+      selectedTrialSlot: 'Чт, 17:00',
+      selectedTariff: null,
+
+      children: {
+        timofey: {
+          id: 'timofey',
+          name: 'Тимофей',
+          age: '8 лет • 2 класс',
+          avatar: '👦',
+          branch: 'пр. Солнечный, 24',
+          subName: 'Абонемент «Интеллект + Продлёнка»',
+          lessonsLeft: 2,
+          lessonsTotal: 8,
+          validUntil: '28 декабря',
+          medCert: null,
+          stars: 14,
+          teacherPraise: 'Тимофей сегодня первым решил логическую задачу и собрал робота на датчике расстояния! Получил +3 звёздочки.',
+          trackerMode: 'afterschool',
+          trackerStep: 2,
+          trackerSteps: [
+            { label: 'Забран из школы №15', time: '12:40' },
+            { label: 'Горячий обед и отдых', time: '13:20' },
+            { label: 'Домашнее задание готово', time: '15:10' },
+            { label: 'Занятие «Робототехника»', time: '16:30' }
+          ],
+          lessons: [
+            {
+              title: 'Робототехника и Scratch',
+              date: 'Сегодня, 16:30',
+              teacher: 'Илья Сергеевич • каб. 4',
+              status: 'active',
+              statusText: 'По расписанию'
+            },
+            {
+              title: 'Скорочтение и память',
+              date: 'Ср, 17:00',
+              teacher: 'Ольга Викторовна • каб. 2',
+              status: 'active',
+              statusText: 'По расписанию'
+            },
+            {
+              title: 'Английский клуб Kids',
+              date: 'Пт, 16:00',
+              teacher: 'Анна Павловна • каб. 5',
+              status: 'active',
+              statusText: 'По расписанию'
+            }
+          ]
+        },
+        alisa: {
+          id: 'alisa',
+          name: 'Алиса',
+          age: '5 лет • Дошкольник',
+          avatar: '👧',
+          branch: 'ул. Парковая, 12',
+          subName: 'Абонемент «Малыш + Бассейн»',
+          lessonsLeft: 5,
+          lessonsTotal: 8,
+          validUntil: '12 января',
+          medCert: 'Медсправка в бассейн до 18.04 ✓',
+          stars: 11,
+          teacherPraise: 'Алиса уверенно проплыла 10 метров с доской и отлично выговаривает звук «Р» на занятии с логопедом!',
+          trackerMode: 'diary',
+          diarySteps: [
+            { label: 'Пришла с отличным настроением', time: '10:00' },
+            { label: 'Логопед — артикуляционная гимнастика', time: '10:45' },
+            { label: 'Арт-студия: лепка зимней сказки', time: '11:30' }
+          ],
+          diaryComment: '«Алиса сегодня сама попросила повторить стишок для всей группы и очень старалась на рисовании!» — Мария, педагог',
+          lessons: [
+            {
+              title: 'Детское плавание (малая чаша)',
+              date: 'Завтра, 11:00',
+              teacher: 'Тренер Дарья • дорожка 2',
+              status: 'active',
+              statusText: 'По расписанию'
+            },
+            {
+              title: 'Подготовка к школе «Первоклашка»',
+              date: 'Чт, 17:30',
+              teacher: 'Елена Ивановна • каб. 1',
+              status: 'active',
+              statusText: 'По расписанию'
+            },
+            {
+              title: 'Логопед-дефектолог (индивид.)',
+              date: 'Сб, 10:30',
+              teacher: 'Наталья Олеговна • каб. 3',
+              status: 'active',
+              statusText: 'По расписанию'
+            }
+          ]
+        }
+      },
+
+      courses: [
+        {
+          id: 'prep',
+          ico: '📚',
+          title: 'Подготовка к школе «Первоклашка»',
+          cat: 'preschool',
+          age: '5–7 лет',
+          duration: '60 мин',
+          spots: 'Осталось 2 места',
+          price: '4 800 ₽ / 8 зан.',
+          desc: 'Чтение, счёт, постановка руки к письму и психологическая готовность к 1 классу без стресса.'
+        },
+        {
+          id: 'speed',
+          ico: '⚡',
+          title: 'Скорочтение и развитие памяти',
+          cat: 'school',
+          age: '7–11 лет',
+          duration: '60 мин',
+          spots: 'Осталось 3 места',
+          price: '5 600 ₽ / 8 зан.',
+          desc: 'Увеличение скорости чтения в 2 раза, понимание текста и быстрое заучивание стихов.'
+        },
+        {
+          id: 'robo',
+          ico: '🤖',
+          title: 'Робототехника и Scratch',
+          cat: 'creative',
+          age: '7–12 лет',
+          duration: '75 мин',
+          spots: 'Осталось 2 места',
+          price: '6 400 ₽ / 8 зан.',
+          desc: 'Сборка и программирование роботов, первые игры на Scratch, логика и командные проекты.'
+        },
+        {
+          id: 'swim',
+          ico: '🏊',
+          title: 'Детское плавание (тёплая чаша 32°C)',
+          cat: 'sport',
+          age: '3–9 лет',
+          duration: '45 мин',
+          spots: 'Свободно 1 окно',
+          price: '6 800 ₽ / 8 зан.',
+          desc: 'Мини-группы до 4 детей и индивидуальные тренировки. Укрепление осанки и иммунитета.'
+        },
+        {
+          id: 'english',
+          ico: '🇬🇧',
+          title: 'Английский клуб Kids',
+          cat: 'school',
+          age: '5–12 лет',
+          duration: '55 мин',
+          spots: 'Идёт набор',
+          price: '5 200 ₽ / 8 зан.',
+          desc: 'Живая разговорная практика в играх и диалогах — дети начинают говорить без страха ошибок.'
+        },
+        {
+          id: 'speech',
+          ico: '🗣️',
+          title: 'Логопед-дефектолог (индивидуально)',
+          cat: 'preschool',
+          age: '4–9 лет',
+          duration: '45 мин',
+          spots: 'Есть окна в будни',
+          price: '1 100 ₽ / занятие',
+          desc: 'Постановка звуков, запуск речи, коррекция дисграфии. Бесплатная первичная диагностика.'
+        },
+        {
+          id: 'art',
+          ico: '🎨',
+          title: 'Арт-студия: рисование и лепка',
+          cat: 'creative',
+          age: '4–10 лет',
+          duration: '60 мин',
+          spots: 'Осталось 4 места',
+          price: '4 400 ₽ / 8 зан.',
+          desc: 'Акварель, гуашь, глина и креативные поделки. Все материалы уже включены в стоимость.'
+        },
+        {
+          id: 'afterschool',
+          ico: '🎒',
+          title: 'Продлёнка с сопровождением из школы',
+          cat: 'school',
+          age: '1–4 класс',
+          duration: '12:00–18:30',
+          spots: 'Осталось 2 места',
+          price: '14 900 ₽ / мес',
+          desc: 'Встречаем из школы, кормим горячим обедом, делаем все уроки и гуляем под присмотром педагога.'
+        }
+      ],
+
+      tariffs: [
+        {
+          id: 't4',
+          title: '4 занятия (Старт)',
+          lessonsAdd: 4,
+          price: 3600,
+          oldPrice: null,
+          discountPct: 0,
+          unitLabel: 'зан.',
+          desc: 'Действует 30 дней • 1 перенос бесплатно',
+          hit: false
+        },
+        {
+          id: 't8',
+          title: '8 занятий (Оптимальный)',
+          lessonsAdd: 8,
+          price: 6480,
+          oldPrice: 7200,
+          discountPct: 10,
+          unitLabel: 'зан.',
+          desc: 'Действует 45 дней • заморозка по справке без потерь',
+          hit: true
+        },
+        {
+          id: 't12',
+          title: '12 занятий (Выгодный)',
+          lessonsAdd: 12,
+          price: 9180,
+          oldPrice: 10800,
+          discountPct: 15,
+          unitLabel: 'зан.',
+          desc: 'Действует 60 дней • можно совмещать любые 2 кружка',
+          hit: false
+        },
+        {
+          id: 't16',
+          title: '16 занятий (Семейный)',
+          lessonsAdd: 16,
+          price: 11520,
+          oldPrice: 14400,
+          discountPct: 20,
+          unitLabel: 'зан.',
+          desc: 'Действует 90 дней • можно делить на двоих детей',
+          hit: false
+        },
+        {
+          id: 'tafter',
+          title: 'Продлёнка на месяц (20 дней)',
+          lessonsAdd: 20,
+          price: 14900,
+          oldPrice: 17500,
+          discountPct: 15,
+          unitLabel: 'день',
+          desc: 'Сопровождение из школы, обед, уроки и 1 кружок в подарок',
+          hit: false
+        }
+      ],
+
+      messages: [
+        {
+          sender: '🍀 Клевер Кидс • Продлёнка',
+          time: '15:10',
+          text: 'Тимофей пообедал и полностью выполнил домашнее задание по математике и чтению! В 16:30 идёт на робототехнику.',
+          isNew: true,
+          actions: [
+            { label: '👍 Спасибо!', type: 'toast', payload: 'Отметка «Прочитано» отправлена педагогу' }
+          ]
+        },
+        {
+          sender: '🍀 Клевер Кидс • Напоминание',
+          time: 'Вчера, 18:00',
+          text: 'Напоминаем: завтра в 11:00 у Алисы занятие «Детское плавание» (ул. Парковая, 12, тренер Дарья). Возьмите шапочку и полотенце.',
+          isNew: false,
+          actions: [
+            { label: '✓ Придём', type: 'toast', payload: 'Отлично! Ждём Алису на занятии' },
+            { label: '🔄 Перенести', type: 'move', payload: 0 }
+          ]
+        },
+        {
+          sender: '🍀 Клевер Кидс • Абонемент',
+          time: '12 дек, 11:20',
+          text: 'У Тимофея осталось 2 занятия в абонементе. При покупке пакета на 8, 12 или 16 занятий действует скидка до −20%, а место в группе сохранится автоматически.',
+          isNew: false,
+          actions: [
+            { label: '💳 Выбрать пакет (до −20%)', type: 'tab', payload: 'subs' }
+          ]
+        }
+      ]
+    };
+
+    const MOVE_SLOTS = ['Чт, 16:30', 'Пт, 17:30', 'Сб, 11:00', 'Сб, 14:00', 'Вс, 11:30', 'Пн, 17:00'];
+    const TRIAL_SLOTS = ['Ср, 16:30', 'Чт, 17:00', 'Пт, 16:00', 'Сб, 10:30', 'Сб, 13:00', 'Вс, 11:00'];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (window.MaxBridge) window.MaxBridge.haptic('light');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+    }
+
+    function pushMessage(sender, text, actions = []) {
+      const now = new Date();
+      const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      STATE.messages.unshift({ sender, time, text, isNew: true, actions });
+      STATE.unreadMessages += 1;
+      renderMessages();
+      updateMsgBadge();
+    }
+
+    function updateMsgBadge() {
+      const badge = document.getElementById('msgBadge');
+      if (STATE.unreadMessages > 0) {
+        badge.style.display = 'flex';
+        badge.textContent = STATE.unreadMessages;
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    function renderChildSwitcher() {
+      const el = document.getElementById('childSwitcher');
+      el.innerHTML = Object.values(STATE.children).map(c => `
+        <button class="child-chip ${c.id === STATE.activeChildId ? 'active' : ''}" onclick="selectChild('${c.id}')">
+          <div class="child-avatar">${c.avatar}</div>
+          <div class="child-meta">
+            <strong>${c.name}</strong>
+            <span>${c.age}</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function selectChild(id) {
+      STATE.activeChildId = id;
+      if (window.MaxBridge) window.MaxBridge.haptic('light');
+      renderAll();
+    }
+
+    function renderHome() {
+      const child = STATE.children[STATE.activeChildId];
+      document.getElementById('branchLabel').textContent = child.branch;
+      document.getElementById('subsChildName').textContent = 'для ' + (child.id === 'timofey' ? 'Тимофея' : 'Алисы');
+
+      const pct = Math.min(100, Math.round((child.lessonsLeft / child.lessonsTotal) * 100));
+      const isLow = child.lessonsLeft <= 2;
+
+      document.getElementById('subCard').innerHTML = `
+        <div class="sub-top">
+          <div>
+            <div class="sub-title">Активный абонемент</div>
+            <div class="sub-name">${child.subName}</div>
+          </div>
+          <span class="sub-badge ${isLow ? '' : 'ok'}">${isLow ? 'Заканчивается' : 'Активен'}</span>
+        </div>
+        <div class="sub-progress-row">
+          <span>Осталось занятий</span>
+          <span><strong>${child.lessonsLeft}</strong> из ${child.lessonsTotal}</span>
+        </div>
+        <div class="sub-progress-bar">
+          <div class="sub-progress-fill" style="width:${pct}%"></div>
+        </div>
+        <div class="sub-meta-pills">
+          <span class="sub-pill">📅 До ${child.validUntil}</span>
+          <span class="sub-pill">📍 ${child.branch}</span>
+          ${child.medCert ? `<span class="sub-pill med">🩺 ${child.medCert}</span>` : ''}
+        </div>
+        <div class="sub-actions">
+          <button class="btn btn-amber" onclick="switchTab('subs')">💳 Продлить (до −20%)</button>
+          <button class="btn btn-glass" onclick="openMoveModal(0)">📎 Заморозить</button>
+        </div>
+      `;
+
+      const trackerEl = document.getElementById('trackerCard');
+      if (child.trackerMode === 'afterschool') {
+        const stepsHtml = child.trackerSteps.map((s, i) => {
+          const cls = i < child.trackerStep ? 'done' : (i === child.trackerStep ? 'current' : '');
+          const mark = i < child.trackerStep ? '✓' : (i === child.trackerStep ? '●' : '○');
+          return `<div class="step-row ${cls}"><span>${mark} ${s.label}</span><span>${s.time}</span></div>`;
+        }).join('');
+        trackerEl.innerHTML = `
+          <div class="tracker-head">
+            <h3><span class="live-dot"></span> Продлёнка сегодня</h3>
+            <button class="btn btn-soft btn-sm" onclick="advanceTracker()">Обновить статус</button>
+          </div>
+          <div class="steps-list">${stepsHtml}</div>
+        `;
+      } else {
+        const diaryHtml = child.diarySteps.map(s => `
+          <div class="step-row done"><span>✓ ${s.label}</span><span>${s.time}</span></div>
+        `).join('');
+        trackerEl.innerHTML = `
+          <div class="tracker-head">
+            <h3><span class="live-dot"></span> Дневник дня</h3>
+            <span style="font-size:11.5px; color:var(--teal); font-weight:700;">Сегодня</span>
+          </div>
+          <div class="steps-list">${diaryHtml}</div>
+          <div class="diary-note">${child.diaryComment}</div>
+        `;
+      }
+
+      document.getElementById('lessonsList').innerHTML = child.lessons.map((l, idx) => `
+        <div class="card lesson-card">
+          <div class="lesson-top">
+            <div>
+              <span class="lesson-date">${l.date}</span>
+              <div class="lesson-title">${l.title}</div>
+              <div class="lesson-meta">${l.teacher}</div>
+            </div>
+            <span class="lesson-status ${l.status}">${l.statusText}</span>
+          </div>
+          <div class="lesson-actions">
+            <button class="btn btn-outline btn-sm" onclick="openMoveModal(${idx})">🔄 Перенести</button>
+            <button class="btn btn-rose-soft btn-sm" onclick="openMoveModal(${idx}, true)">📎 Справка</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('starsCard').innerHTML = `
+        <div class="stars-ico">🏆</div>
+        <div class="stars-body">
+          <strong>${child.name}: ${child.stars} звёздочек за месяц</strong>
+          <p>${child.teacherPraise}</p>
+        </div>
+      `;
+    }
+
+    function advanceTracker() {
+      const child = STATE.children.timofey;
+      if (child.trackerStep < child.trackerSteps.length) {
+        child.trackerStep += 1;
+      } else {
+        child.trackerStep = 1;
+      }
+      const label = child.trackerStep >= child.trackerSteps.length
+        ? 'Занятие «Робототехника» завершено! Тимофей ждёт вас в холле.'
+        : `Статус обновлён: ${child.trackerSteps[child.trackerStep - 1].label}`;
+      renderHome();
+      showToast(label);
+      pushMessage('🍀 Клевер Кидс • Продлёнка', label);
+    }
+
+    function renderCourses() {
+      const list = STATE.courses.filter(c => STATE.activeCat === 'all' || c.cat === STATE.activeCat);
+      document.getElementById('coursesList').innerHTML = list.map(c => `
+        <div class="card course-card">
+          <div class="course-head">
+            <div class="course-ico">${c.ico}</div>
+            <div>
+              <h3>${c.title}</h3>
+              <p class="course-desc">${c.desc}</p>
+            </div>
+          </div>
+          <div class="course-tags">
+            <span class="tag">👶 ${c.age}</span>
+            <span class="tag">⏱ ${c.duration}</span>
+            <span class="tag hot">🔥 ${c.spots}</span>
+          </div>
+          <div class="course-footer">
+            <div class="price-block">
+              <strong>${c.price}</strong>
+              <span>Пробное занятие — 0 ₽</span>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openTrialModal('${c.id}')">Записаться 0 ₽</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setPayMethod(method) {
+      STATE.payMethod = method;
+      document.getElementById('paySbpBtn').classList.toggle('active', method === 'sbp');
+      document.getElementById('payCardBtn').classList.toggle('active', method === 'card');
+      renderTariffs();
+    }
+
+    function formatRub(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+    }
+
+    function renderTariffs() {
+      const isSbp = STATE.payMethod === 'sbp';
+      document.getElementById('tariffsList').innerHTML = STATE.tariffs.map(t => {
+        const perUnit = Math.round(t.price / t.lessonsAdd);
+        const badgeText = t.hit
+          ? 'Выбор родителей • −10%'
+          : (t.discountPct > 0 ? `Выгода −${t.discountPct}%` : '');
+        const noteText = t.oldPrice
+          ? `🎁 Скидка −${t.discountPct}% (экономия ${formatRub(t.oldPrice - t.price)}) • ${formatRub(perUnit)}/${t.unitLabel}`
+          : `Базовый тариф • ${formatRub(perUnit)}/${t.unitLabel}`;
+        return `
+          <div class="card tariff-card ${t.hit ? 'hit' : ''}">
+            ${badgeText ? `<span class="hit-badge">${badgeText}</span>` : ''}
+            <h3 style="font-size:15.5px; font-weight:800; padding-right:110px;">${t.title}</h3>
+            <p style="font-size:12px; color:var(--muted); margin-top:3px;">${t.desc}</p>
+            <div class="tariff-price-row">
+              <strong>${formatRub(t.price)}</strong>
+              ${t.oldPrice ? `<del>${formatRub(t.oldPrice)}</del>` : ''}
+            </div>
+            <div class="sbp-note">${noteText}</div>
+            <button class="btn ${t.hit ? 'btn-primary' : 'btn-soft'} btn-block" onclick="openPayModal('${t.id}')">
+              ${isSbp ? '⚡ Оплатить по СБП' : '💳 Оплатить картой'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMessages() {
+      document.getElementById('messagesList').innerHTML = STATE.messages.map((m, idx) => `
+        <div class="chat-bubble ${m.isNew ? 'new-msg' : ''}">
+          <div class="sender"><span>${m.sender}</span><span>${m.time}</span></div>
+          <p>${m.text}</p>
+          ${m.actions && m.actions.length ? `
+            <div class="chat-actions">
+              ${m.actions.map((a, aIdx) => `
+                <button class="bot-inline-btn ${aIdx > 0 ? 'secondary' : ''}" onclick="handleMsgAction(${idx}, ${aIdx})">${a.label}</button>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function handleMsgAction(msgIdx, actIdx) {
+      const act = STATE.messages[msgIdx].actions[actIdx];
+      if (!act) return;
+      if (act.type === 'toast') showToast(act.payload);
+      if (act.type === 'tab') switchTab(act.payload);
+      if (act.type === 'move') openMoveModal(act.payload);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+      if (tab === 'messages') {
+        STATE.unreadMessages = 0;
+        STATE.messages.forEach(m => m.isNew = false);
+        updateMsgBadge();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openMoveModal(lessonIdx, focusCert = false) {
+      const child = STATE.children[STATE.activeChildId];
+      const lesson = child.lessons[lessonIdx] || child.lessons[0];
+      STATE.moveTargetIdx = lessonIdx;
+      STATE.certAttached = focusCert;
+      document.getElementById('moveModalTitle').textContent = lesson ? lesson.title : 'Перенос занятия';
+
+      const box = document.getElementById('certUploadBox');
+      if (focusCert) {
+        box.className = 'upload-box attached';
+        box.textContent = '✅ Фото справки прикреплено (spravka_pediatr.jpg)';
+      } else {
+        box.className = 'upload-box';
+        box.textContent = '📎 Нажмите, чтобы прикрепить фото справки';
+      }
+
+      document.getElementById('moveSlots').innerHTML = MOVE_SLOTS.map(s => `
+        <button class="slot-btn ${s === STATE.selectedMoveSlot ? 'active' : ''}" onclick="pickMoveSlot('${s}', this)">${s}</button>
+      `).join('');
+      openModal('moveModal');
+    }
+
+    function pickMoveSlot(slot, btn) {
+      STATE.selectedMoveSlot = slot;
+      document.querySelectorAll('#moveSlots .slot-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function attachCertDemo() {
+      STATE.certAttached = true;
+      const box = document.getElementById('certUploadBox');
+      box.className = 'upload-box attached';
+      box.textContent = '✅ Фото справки прикреплено (spravka_pediatr.jpg)';
+      showToast('Фото справки загружено');
+    }
+
+    function confirmMove() {
+      const child = STATE.children[STATE.activeChildId];
+      const lesson = child.lessons[STATE.moveTargetIdx];
+      if (lesson) {
+        lesson.date = STATE.selectedMoveSlot;
+        lesson.status = 'moved';
+        lesson.statusText = 'Перенесено';
+      }
+      closeModal('moveModal');
+      renderHome();
+      showToast(`Занятие перенесено на ${STATE.selectedMoveSlot}`);
+      pushMessage(
+        '🍀 Клевер Кидс • Расписание',
+        `Занятие «${lesson.title}» (${child.name}) перенесено на ${STATE.selectedMoveSlot}. Педагог уже уведомлён!`
+      );
+      if (window.MaxBridge) window.MaxBridge.sendAction({ type: 'move_lesson', child: child.name, lesson: lesson.title, slot: STATE.selectedMoveSlot });
+    }
+
+    function confirmFreeze() {
+      const child = STATE.children[STATE.activeChildId];
+      const lesson = child.lessons[STATE.moveTargetIdx];
+      if (lesson) {
+        lesson.status = 'frozen';
+        lesson.statusText = STATE.certAttached ? 'Справка принята' : 'Заморожено';
+      }
+      closeModal('moveModal');
+      renderHome();
+      showToast('Занятие заморожено без списания');
+      pushMessage(
+        '🍀 Клевер Кидс • Заморозка',
+        `Занятие «${lesson.title}» (${child.name}) заморожено${STATE.certAttached ? ' по медсправке' : ''}. Выздоравливайте! Баланс абонемента сохранён.`
+      );
+      if (window.MaxBridge) window.MaxBridge.sendAction({ type: 'freeze_lesson', child: child.name, lesson: lesson.title, cert: STATE.certAttached });
+    }
+
+    function openTrialModal(courseId) {
+      const course = STATE.courses.find(c => c.id === courseId);
+      STATE.selectedTrialCourse = course;
+      document.getElementById('trialModalTitle').textContent = course.title;
+      document.getElementById('trialChild').innerHTML = Object.values(STATE.children).map(c =>
+        `<option value="${c.id}" ${c.id === STATE.activeChildId ? 'selected' : ''}>${c.name} (${c.age})</option>`
+      ).join('');
+      document.getElementById('trialSlots').innerHTML = TRIAL_SLOTS.map(s => `
+        <button class="slot-btn ${s === STATE.selectedTrialSlot ? 'active' : ''}" onclick="pickTrialSlot('${s}', this)">${s}</button>
+      `).join('');
+      openModal('trialModal');
+    }
+
+    function pickTrialSlot(slot, btn) {
+      STATE.selectedTrialSlot = slot;
+      document.querySelectorAll('#trialSlots .slot-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function confirmTrial() {
+      const childId = document.getElementById('trialChild').value;
+      const branch = document.getElementById('trialBranch').value;
+      const child = STATE.children[childId];
+      const course = STATE.selectedTrialCourse;
+
+      child.lessons.unshift({
+        title: course.title,
+        date: STATE.selectedTrialSlot,
+        teacher: `${branch} • Пробное занятие`,
+        status: 'trial',
+        statusText: 'Пробное 0 ₽'
+      });
+
+      STATE.activeChildId = childId;
+      closeModal('trialModal');
+      renderAll();
+      switchTab('home');
+      showToast(`Записали ${child.name === 'Тимофей' ? 'Тимофея' : 'Алису'} на ${STATE.selectedTrialSlot}!`);
+      pushMessage(
+        '🍀 Клевер Кидс • Запись подтверждена',
+        `Ждём вас на бесплатном пробном занятии «${course.title}» (${STATE.selectedTrialSlot}, ${branch}). Напомним за день до визита!`
+      );
+      if (window.MaxBridge) window.MaxBridge.sendAction({ type: 'trial_booking', child: child.name, course: course.title, branch, slot: STATE.selectedTrialSlot });
+    }
+
+    function openPayModal(tariffId) {
+      const tariff = STATE.tariffs.find(t => t.id === tariffId);
+      STATE.selectedTariff = tariff;
+      const child = STATE.children[STATE.activeChildId];
+      document.getElementById('payTariffTitle').textContent = `${tariff.title} (${child.name})`;
+      document.getElementById('payTariffAmount').textContent = formatRub(tariff.price);
+      openModal('payModal');
+    }
+
+    function confirmPayment() {
+      const child = STATE.children[STATE.activeChildId];
+      const tariff = STATE.selectedTariff;
+      const amount = tariff.price;
+      const payLabel = STATE.payMethod === 'sbp' ? `СБП • ${STATE.selectedBank}` : 'Банковская карта';
+
+      child.lessonsLeft += tariff.lessonsAdd;
+      child.lessonsTotal = Math.max(child.lessonsTotal, child.lessonsLeft);
+      child.validUntil = '31 января';
+
+      closeModal('payModal');
+      renderAll();
+      switchTab('home');
+      showToast(`Оплачено ${formatRub(amount)}! +${tariff.lessonsAdd} занятий на балансе`);
+      pushMessage(
+        '🍀 Клевер Кидс • Оплата прошла',
+        `Зачислено +${tariff.lessonsAdd} занятий по абонементу «${tariff.title}» (${child.name}). Сумма: ${formatRub(amount)} (${payLabel}). Электронный чек прикреплён.`
+      );
+      if (window.MaxBridge) window.MaxBridge.sendAction({ type: 'subscription_pay', child: child.name, tariff: tariff.title, amount, method: payLabel });
+    }
+
+    function openSupportModal() {
+      document.getElementById('supportText').value = '';
+      openModal('supportModal');
+    }
+
+    function sendSupportMessage() {
+      const txt = document.getElementById('supportText').value.trim();
+      if (!txt) { showToast('Введите текст сообщения'); return; }
+      closeModal('supportModal');
+      showToast('Сообщение отправлено администратору');
+      pushMessage('🍀 Клевер Кидс • Администратор', `Получили ваш вопрос: «${txt}». Администратор Анна ответит в течение 5 минут!`);
+    }
+
+    function renderAll() {
+      renderChildSwitcher();
+      renderHome();
+      renderCourses();
+      renderTariffs();
+      renderMessages();
+      updateMsgBadge();
+    }
+
+    // Event bindings
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('#courseFilters .filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        STATE.activeCat = chip.dataset.cat;
+        document.querySelectorAll('#courseFilters .filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        renderCourses();
+      });
+    });
+
+    document.querySelectorAll('#bankGrid .bank-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.selectedBank = btn.dataset.bank;
+        document.querySelectorAll('#bankGrid .bank-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(m => {
+      m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+    });
+
+    if (window.MaxBridge) window.MaxBridge.init();
+    renderAll();
+  </script>
+</body>
+</html>
