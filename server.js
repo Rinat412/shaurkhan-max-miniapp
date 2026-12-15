@@ -23,6 +23,7 @@ const MAX_BOT_TOKEN =
 
 const API_HOST = 'platform-api.max.ru';
 const SESSIONS_FILE = path.join(__dirname, 'sessions.json');
+const ANALYTICS_FILE = path.join(__dirname, 'analytics.json');
 
 // Реестр демо-клиентов (легко пополняется до 100+ клиентов)
 const CLIENTS_REGISTRY = {
@@ -121,6 +122,132 @@ function saveSessions(state) {
 const SESSION_STATE = loadSessions();
 const ORDERS_LOG = [];
 
+function loadAnalytics() {
+  try {
+    if (fs.existsSync(ANALYTICS_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(ANALYTICS_FILE, 'utf8'));
+      return {
+        adminTargets: Array.isArray(parsed.adminTargets) ? parsed.adminTargets : [],
+        visitors: parsed.visitors && typeof parsed.visitors === 'object' ? parsed.visitors : {},
+        eventsLog: Array.isArray(parsed.eventsLog) ? parsed.eventsLog : []
+      };
+    }
+  } catch (_) {}
+  return { adminTargets: [], visitors: {}, eventsLog: [] };
+}
+
+function saveAnalytics(state) {
+  try {
+    fs.writeFileSync(ANALYTICS_FILE, JSON.stringify(state, null, 2), 'utf8');
+  } catch (e) {
+    console.warn('[Analytics] Save warning:', e.message);
+  }
+}
+
+const ANALYTICS_STATE = loadAnalytics();
+
+function detectDevice(ua = '') {
+  const s = String(ua).toLowerCase();
+  if (s.includes('iphone')) return 'iPhone';
+  if (s.includes('ipad')) return 'iPad';
+  if (s.includes('android')) return 'Android';
+  if (s.includes('windows')) return 'Windows';
+  if (s.includes('macintosh') || s.includes('mac os')) return 'Mac';
+  return 'Устройство';
+}
+
+function getTodayKey() {
+  // Екатеринбург/Уфа (UTC+5)
+  const d = new Date(Date.now() + 5 * 3600 * 1000);
+  return d.toISOString().slice(0, 10);
+}
+
+function formatTimeUfa(iso) {
+  const d = new Date(new Date(iso).getTime() + 5 * 3600 * 1000);
+  return d.toISOString().slice(11, 16);
+}
+
+function buildStatsSummary(clientFilter = 'klever') {
+  const today = getTodayKey();
+  const allVisitors = Object.values(ANALYTICS_STATE.visitors).filter(
+    v => !clientFilter || v.client === clientFilter
+  );
+  const todayVisitors = allVisitors.filter(v => (v.firstSeenDay || '') === today || (v.lastSeenDay || '') === today);
+  const totalOpens = allVisitors.reduce((acc, v) => acc + (v.opens || 1), 0);
+
+  const byVariant = {};
+  const funnel = { courses: 0, subs: 0, messages: 0, actions: 0 };
+
+  for (const v of allVisitors) {
+    const varKey = (v.variant || 'без метки').toUpperCase();
+    byVariant[varKey] = (byVariant[varKey] || 0) + 1;
+    const evs = Array.isArray(v.events) ? v.events : [];
+    if (evs.includes('tab_courses')) funnel.courses++;
+    if (evs.includes('tab_subs')) funnel.subs++;
+    if (evs.includes('tab_messages')) funnel.messages++;
+    if (evs.some(e => ['move_lesson', 'freeze_lesson', 'trial_booking', 'subscription_pay'].includes(e))) {
+      funnel.actions++;
+    }
+  }
+
+  const recent = [...allVisitors]
+    .sort((a, b) => String(b.lastSeen || '').localeCompare(String(a.lastSeen || '')))
+    .slice(0, 7);
+
+  return {
+    client: clientFilter || 'all',
+    uniqueTotal: allVisitors.length,
+    uniqueToday: todayVisitors.length,
+    totalOpens,
+    byVariant,
+    funnel,
+    recent
+  };
+}
+
+function formatStatsMessage(clientFilter = 'klever') {
+  const st = buildStatsSummary(clientFilter);
+  const varLines = Object.entries(st.byVariant)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, cnt]) => `• Вариант ${k}: ${cnt} чел.`)
+    .join('\n');
+
+  const recentLines = st.recent
+    .map(v => {
+      const label = [v.variant ? `вар.${v.variant}` : null, v.lead || null].filter(Boolean).join(' • ') || 'прямой';
+      const who = v.maxUserName ? `${v.maxUserName} (${v.device})` : v.device;
+      const clicks = Math.max(0, (v.events ? v.events.length : 1) - 1);
+      return `• ${formatTimeUfa(v.lastSeen)} — ${who} [${label}], кликов: ${clicks}`;
+    })
+    .join('\n');
+
+  return (
+    `📊 Статистика демо «Клевер Кидс»:\n\n` +
+    `👤 Уникальных людей всего: ${st.uniqueTotal}\n` +
+    `📅 Уникальных сегодня: ${st.uniqueToday}\n` +
+    `👁 Всего открытий: ${st.totalOpens}\n\n` +
+    `🧪 По вариантам теста:\n${varLines || '• Пока нет открытий'}\n\n` +
+    `🔥 Вовлечённость (уникальные):\n` +
+    `• Открыли «Занятия»: ${st.funnel.courses}\n` +
+    `• Открыли «Абонементы»: ${st.funnel.subs}\n` +
+    `• Открыли «Сообщения»: ${st.funnel.messages}\n` +
+    `• Сделали действие (перенос/пробное/оплата): ${st.funnel.actions}\n\n` +
+    `🕒 Последние посетители:\n${recentLines || '• Пока пусто'}\n\n` +
+    `🌐 Веб-таблица: https://demo.72.56.12.253.sslip.io/stats`
+  );
+}
+
+async function notifyAdmins(text) {
+  if (!ANALYTICS_STATE.adminTargets.length) return;
+  for (const target of ANALYTICS_STATE.adminTargets) {
+    try {
+      await maxApiRequest('POST', `/messages?${target}`, { text });
+    } catch (e) {
+      console.warn('[Analytics] Notify admin error:', e.message);
+    }
+  }
+}
+
 function getAvailableClients() {
   const result = { ...CLIENTS_REGISTRY };
   // Автоматически подхватываем любые новые папки клиентов в директории
@@ -157,6 +284,7 @@ function detectClientFromText(rawText) {
   if (t.includes('дентал') || t.includes('dental') || t.includes('стомат')) return 'dentalhall';
   if (t.includes('аппетит') || t.includes('appetit') || t.includes('ролл')) return 'appetit';
   if (t.includes('слово') || t.includes('slovo') || t.includes('детск')) return 'slovo';
+  if (t.includes('клевер') || t.includes('klever')) return 'klever';
   return null;
 }
 
@@ -276,6 +404,162 @@ const server = http.createServer((req, res) => {
       totalOrders: ORDERS_LOG.length,
       orders: ORDERS_LOG
     });
+  }
+
+  // API: Трекинг открытий и действий внутри демо Mini App
+  if (req.method === 'POST' && urlObj.pathname === '/api/track') {
+    let body = '';
+    req.on('data', chunk => (body += chunk.toString()));
+    req.on('end', () => {
+      try {
+        const data = JSON.parse(body || '{}');
+        const client = String(data.client || 'klever').toLowerCase();
+        const event = String(data.event || 'open');
+        const variant = String(data.variant || '').trim().slice(0, 20);
+        const lead = String(data.lead || '').trim().slice(0, 60);
+        const maxUserId = data.maxUserId ? String(data.maxUserId) : null;
+        const maxUserName = data.maxUserName ? String(data.maxUserName).trim().slice(0, 60) : null;
+        const rawIp = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').toString().split(',')[0].trim();
+        const vid = String(data.visitorId || rawIp || 'anon').slice(0, 64);
+        const device = detectDevice(data.ua || req.headers['user-agent'] || '');
+        const source = data.isNative ? 'MAX WebView' : 'Браузер';
+
+        const key = `${client}:${maxUserId || vid}`;
+        const nowIso = new Date().toISOString();
+        const today = getTodayKey();
+        const existing = ANALYTICS_STATE.visitors[key];
+        const isBrandNew = !existing;
+
+        if (!existing) {
+          ANALYTICS_STATE.visitors[key] = {
+            key,
+            visitorId: vid,
+            client,
+            variant: variant || null,
+            lead: lead || null,
+            maxUserId,
+            maxUserName,
+            device,
+            source,
+            firstSeen: nowIso,
+            firstSeenDay: today,
+            lastSeen: nowIso,
+            lastSeenDay: today,
+            opens: 1,
+            events: [event]
+          };
+        } else {
+          existing.lastSeen = nowIso;
+          existing.lastSeenDay = today;
+          if (event === 'open') existing.opens = (existing.opens || 1) + 1;
+          if (variant && !existing.variant) existing.variant = variant;
+          if (lead && !existing.lead) existing.lead = lead;
+          if (maxUserName && !existing.maxUserName) existing.maxUserName = maxUserName;
+          if (!Array.isArray(existing.events)) existing.events = [];
+          if (!existing.events.includes(event)) existing.events.push(event);
+        }
+
+        ANALYTICS_STATE.eventsLog.unshift({
+          at: nowIso,
+          client,
+          key,
+          event,
+          label: data.label || null,
+          variant: variant || null,
+          lead: lead || null,
+          device
+        });
+        if (ANALYTICS_STATE.eventsLog.length > 300) {
+          ANALYTICS_STATE.eventsLog.length = 300;
+        }
+        saveAnalytics(ANALYTICS_STATE);
+
+        // Мгновенное уведомление в MAX при первом открытии новым уникальным человеком
+        if (isBrandNew && event === 'open') {
+          const st = buildStatsSummary(client);
+          const metaParts = [];
+          if (variant) metaParts.push(`Вариант: ${variant.toUpperCase()}`);
+          if (lead) metaParts.push(`Лид: ${lead}`);
+          const metaLine = metaParts.length ? `• ${metaParts.join(' • ')}\n` : '';
+          const whoLine = maxUserName ? `• Кто: ${maxUserName}\n` : '';
+          notifyAdmins(
+            `👀 Новое открытие демо «${client.toUpperCase()}»!\n` +
+              whoLine +
+              metaLine +
+              `• Устройство: ${device} (${source})\n` +
+              `• Уникальных сегодня: ${st.uniqueToday} (всего: ${st.uniqueTotal})`
+          );
+        }
+
+        return sendJson(res, 200, { ok: true, isNew: isBrandNew });
+      } catch (err) {
+        return sendJson(res, 400, { ok: false, error: 'Invalid JSON' });
+      }
+    });
+    return;
+  }
+
+  // API: Получить JSON статистики
+  if (req.method === 'GET' && urlObj.pathname === '/api/stats') {
+    const clientFilter = urlObj.searchParams.get('client') || 'klever';
+    return sendJson(res, 200, {
+      ok: true,
+      ...buildStatsSummary(clientFilter === 'all' ? null : clientFilter)
+    });
+  }
+
+  // Веб-страница статистики: /stats
+  if (req.method === 'GET' && urlObj.pathname === '/stats') {
+    const st = buildStatsSummary('klever');
+    const varCards = Object.entries(st.byVariant)
+      .sort((a, b) => b[1] - a[1])
+      .map(
+        ([k, cnt]) =>
+          `<div style="background:#17212B;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px 14px;">
+            <div style="font-size:11px;color:#9CA3AF;">Вариант ${k}</div>
+            <div style="font-size:22px;font-weight:800;color:#34D399;margin-top:3px;">${cnt}</div>
+          </div>`
+      )
+      .join('');
+    const rows = st.recent
+      .map(
+        v => `<tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
+          <td style="padding:10px 8px;">${formatTimeUfa(v.lastSeen)}</td>
+          <td style="padding:10px 8px;">${v.maxUserName || 'Гость'} (${v.device})</td>
+          <td style="padding:10px 8px;">${v.variant ? 'Вариант ' + v.variant.toUpperCase() : '—'} ${v.lead ? '• ' + v.lead : ''}</td>
+          <td style="padding:10px 8px;">${v.opens || 1}</td>
+          <td style="padding:10px 8px;color:#93C5FD;">${(v.events || []).join(', ')}</td>
+        </tr>`
+      )
+      .join('');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return res.end(`<!DOCTYPE html>
+      <html lang="ru">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Статистика демо «Клевер Кидс»</title>
+      </head>
+      <body style="font-family:Inter,-apple-system,sans-serif;background:#0E151C;color:#fff;padding:24px;max-width:860px;margin:0 auto;">
+        <h1 style="font-size:22px;margin-bottom:6px;">📊 Аналитика демо «Клевер Кидс»</h1>
+        <p style="color:#9CA3AF;font-size:13px;margin-bottom:18px;">Уведомления в MAX: напишите боту <code>/admin_on</code> • Сводка в боте: <code>/stats</code></p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px;">
+          <div style="background:#17212B;border-radius:14px;padding:14px;"><div style="font-size:11px;color:#9CA3AF;">Уникальных всего</div><div style="font-size:26px;font-weight:800;color:#34D399;">${st.uniqueTotal}</div></div>
+          <div style="background:#17212B;border-radius:14px;padding:14px;"><div style="font-size:11px;color:#9CA3AF;">Уникальных сегодня</div><div style="font-size:26px;font-weight:800;color:#FBBF24;">${st.uniqueToday}</div></div>
+          <div style="background:#17212B;border-radius:14px;padding:14px;"><div style="font-size:11px;color:#9CA3AF;">Всего открытий</div><div style="font-size:26px;font-weight:800;">${st.totalOpens}</div></div>
+          <div style="background:#17212B;border-radius:14px;padding:14px;"><div style="font-size:11px;color:#9CA3AF;">Дошли до Абонементов</div><div style="font-size:26px;font-weight:800;color:#60A5FA;">${st.funnel.subs}</div></div>
+        </div>
+        <h3 style="font-size:15px;margin-bottom:10px;">🧪 Разбивка по вариантам теста (?v=A, ?v=B, ...)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:22px;">${varCards || '<div style="color:#9CA3AF;font-size:13px;">Пока нет переходов</div>'}</div>
+        <h3 style="font-size:15px;margin-bottom:10px;">🕒 Последние уникальные посетители</h3>
+        <div style="overflow-x:auto;background:#17212B;border-radius:14px;padding:8px;">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:left;">
+            <thead><tr style="color:#9CA3AF;border-bottom:1px solid rgba(255,255,255,0.12);"><th style="padding:8px;">Время</th><th style="padding:8px;">Посетитель</th><th style="padding:8px;">Метка</th><th style="padding:8px;">Открытий</th><th style="padding:8px;">Действия</th></tr></thead>
+            <tbody>${rows || '<tr><td colspan="5" style="padding:14px;color:#9CA3AF;">Пока нет открытий</td></tr>'}</tbody>
+          </table>
+        </div>
+      </body>
+      </html>`);
   }
 
   // Панель управления песочницей всех 100 демо-проектов: /sandbox
@@ -412,9 +696,57 @@ async function handleBotUpdate(update) {
     if (!queryTarget) return;
 
     const clients = getAvailableClients();
+    const cmd = text.trim().toLowerCase();
+
+    // Команда /admin_on — включить мгновенные уведомления в MAX об открытиях демо
+    if (cmd === '/admin_on') {
+      if (!ANALYTICS_STATE.adminTargets.includes(queryTarget)) {
+        ANALYTICS_STATE.adminTargets.push(queryTarget);
+        saveAnalytics(ANALYTICS_STATE);
+      }
+      await maxApiRequest('POST', `/messages?${queryTarget}`, {
+        text:
+          `✅ Уведомления об открытиях демо включены!\n\n` +
+          `Теперь как только новый директор откроет «Клевер Кидс», я сразу пришлю сообщение сюда.\n\n` +
+          `Полезные команды:\n` +
+          `• /stats — подробная статистика и разбивка по А/Б/В/Г/Д\n` +
+          `• /admin_off — выключить уведомления\n` +
+          `• /stats_reset — обнулить счётчик после своих тестов`
+      });
+      return;
+    }
+
+    // Команда /admin_off — выключить уведомления
+    if (cmd === '/admin_off') {
+      ANALYTICS_STATE.adminTargets = ANALYTICS_STATE.adminTargets.filter(t => t !== queryTarget);
+      saveAnalytics(ANALYTICS_STATE);
+      await maxApiRequest('POST', `/messages?${queryTarget}`, {
+        text: `🔕 Мгновенные уведомления выключены. Статистика продолжает считаться — в любой момент нажмите /stats.`
+      });
+      return;
+    }
+
+    // Команда /stats — сводка по открытиям демо
+    if (cmd === '/stats' || cmd === '/стат' || cmd === '/статистика') {
+      await maxApiRequest('POST', `/messages?${queryTarget}`, {
+        text: formatStatsMessage('klever')
+      });
+      return;
+    }
+
+    // Команда /stats_reset — сбросить статистику (удобно после своего теста)
+    if (cmd === '/stats_reset') {
+      ANALYTICS_STATE.visitors = {};
+      ANALYTICS_STATE.eventsLog = [];
+      saveAnalytics(ANALYTICS_STATE);
+      await maxApiRequest('POST', `/messages?${queryTarget}`, {
+        text: `🧹 Счётчик аналитики обнулён! Готово к боевому запуску.`
+      });
+      return;
+    }
 
     // Команда /list или /sandbox — показать список всех демо в песочнице
-    if (text.trim().toLowerCase() === '/list' || text.trim().toLowerCase() === '/sandbox') {
+    if (cmd === '/list' || cmd === '/sandbox') {
       const listStr = Object.values(clients)
         .map(c => `• /${c.slug} — ${c.name}`)
         .join('\n');

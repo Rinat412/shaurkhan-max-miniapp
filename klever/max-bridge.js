@@ -65,8 +65,70 @@
       } catch (_) {}
     },
 
+    getVisitorId() {
+      try {
+        let vid = localStorage.getItem('klever_vid');
+        if (!vid) {
+          vid = 'v_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+          localStorage.setItem('klever_vid', vid);
+        }
+        return vid;
+      } catch (_) {
+        return 'v_anon_' + Math.random().toString(36).slice(2, 9);
+      }
+    },
+
+    getTrackParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        return {
+          variant: params.get('v') || params.get('var') || params.get('utm') || '',
+          lead: params.get('lead') || params.get('c') || ''
+        };
+      } catch (_) {
+        return { variant: '', lead: '' };
+      }
+    },
+
+    track(event = 'open', label = '') {
+      try {
+        const { variant, lead } = this.getTrackParams();
+        const nativeUser =
+          nativeWebApp && nativeWebApp.initDataUnsafe && nativeWebApp.initDataUnsafe.user
+            ? nativeWebApp.initDataUnsafe.user
+            : null;
+        const maxUserId = nativeUser && nativeUser.id ? String(nativeUser.id) : null;
+        const maxUserName = nativeUser
+          ? [nativeUser.first_name, nativeUser.last_name].filter(Boolean).join(' ')
+          : null;
+
+        const payload = JSON.stringify({
+          client: 'klever',
+          visitorId: this.getVisitorId(),
+          event,
+          label,
+          variant,
+          lead,
+          maxUserId,
+          maxUserName,
+          isNative: this.isNative,
+          ua: navigator.userAgent || ''
+        });
+
+        fetch('/api/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true
+        }).catch(() => {});
+      } catch (_) {}
+    },
+
     async sendAction(actionPayload) {
       this.haptic('success');
+      if (actionPayload && actionPayload.type) {
+        this.track(actionPayload.type, actionPayload.course || actionPayload.tariff || actionPayload.lesson || '');
+      }
 
       try {
         const res = await fetch('/api/orders', {

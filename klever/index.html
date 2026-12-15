@@ -1516,6 +1516,7 @@
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + tab).classList.add('active');
       document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+      if (window.MaxBridge && tab !== 'home') window.MaxBridge.track('tab_' + tab);
       if (tab === 'messages') {
         STATE.unreadMessages = 0;
         STATE.messages.forEach(m => m.isNew = false);
@@ -1721,7 +1722,10 @@
       m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
     });
 
-    if (window.MaxBridge) window.MaxBridge.init();
+    if (window.MaxBridge) {
+      window.MaxBridge.init();
+      window.MaxBridge.track('open');
+    }
     renderAll();
   </script>
 </body>
