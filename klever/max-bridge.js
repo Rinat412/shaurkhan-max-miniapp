@@ -83,24 +83,28 @@
         const params = new URLSearchParams(window.location.search);
         return {
           variant: params.get('v') || params.get('var') || params.get('utm') || '',
-          lead: params.get('lead') || params.get('c') || ''
+          lead: params.get('lead') || params.get('c') || '',
+          uid: params.get('uid') || '',
+          uname: params.get('uname') || '',
+          fromNative: params.get('native') === '1'
         };
       } catch (_) {
-        return { variant: '', lead: '' };
+        return { variant: '', lead: '', uid: '', uname: '', fromNative: false };
       }
     },
 
     track(event = 'open', label = '') {
       try {
-        const { variant, lead } = this.getTrackParams();
+        const { variant, lead, uid, uname, fromNative } = this.getTrackParams();
         const nativeUser =
           nativeWebApp && nativeWebApp.initDataUnsafe && nativeWebApp.initDataUnsafe.user
             ? nativeWebApp.initDataUnsafe.user
             : null;
-        const maxUserId = nativeUser && nativeUser.id ? String(nativeUser.id) : null;
-        const maxUserName = nativeUser
-          ? [nativeUser.first_name, nativeUser.last_name].filter(Boolean).join(' ')
-          : null;
+        const maxUserId = (nativeUser && nativeUser.id ? String(nativeUser.id) : '') || uid || null;
+        const maxUserName =
+          (nativeUser ? [nativeUser.first_name, nativeUser.last_name].filter(Boolean).join(' ') : '') ||
+          uname ||
+          null;
 
         const payload = JSON.stringify({
           client: 'klever',
@@ -111,7 +115,7 @@
           lead,
           maxUserId,
           maxUserName,
-          isNative: this.isNative,
+          isNative: this.isNative || fromNative,
           ua: navigator.userAgent || ''
         });
 

@@ -84,6 +84,14 @@
       }
 
       const userId = extractUserId();
+      let trackVariant = params.get('v') || '';
+      let trackLead = params.get('lead') || '';
+      let trackUserName = '';
+
+      if (nativeWebApp && nativeWebApp.initDataUnsafe && nativeWebApp.initDataUnsafe.user) {
+        const u = nativeWebApp.initDataUnsafe.user;
+        trackUserName = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || '';
+      }
 
       // Всегда запрашиваем актуального клиента с сервера песочницы (без кэша),
       // чтобы один и тот же user_id мог мгновенно переключаться между любыми ?start=... ссылками
@@ -108,13 +116,20 @@
               if (data && data.client) {
                 clientSlug = String(data.client).trim().toLowerCase();
               }
+              if (data && data.variant && !trackVariant) trackVariant = String(data.variant);
+              if (data && data.lead && !trackLead) trackLead = String(data.lead);
+              if (data && data.userName && !trackUserName) trackUserName = String(data.userName);
             }
           } catch (_) {}
         }
       }
 
       if (!clientSlug && nativeWebApp && nativeWebApp.initDataUnsafe && nativeWebApp.initDataUnsafe.start_param) {
-        clientSlug = String(nativeWebApp.initDataUnsafe.start_param).trim().toLowerCase();
+        const rawStart = String(nativeWebApp.initDataUnsafe.start_param).trim();
+        const parts = rawStart.split(/[_-]+/).filter(Boolean);
+        clientSlug = (parts[0] || rawStart).toLowerCase();
+        if (parts[1] && !trackVariant) trackVariant = parts[1].toUpperCase();
+        if (parts[2] && !trackLead) trackLead = parts.slice(2).join('_');
       }
 
       if (!clientSlug) {
@@ -122,11 +137,19 @@
       }
 
       const frame = document.getElementById('appFrame');
-      const cacheBust = '&_v=' + Date.now();
+      const extraQs = new URLSearchParams();
+      extraQs.set('mode', 'mobile');
+      if (trackVariant) extraQs.set('v', trackVariant);
+      if (trackLead) extraQs.set('lead', trackLead);
+      if (userId) extraQs.set('uid', userId);
+      if (trackUserName) extraQs.set('uname', trackUserName);
+      if (nativeWebApp) extraQs.set('native', '1');
+      extraQs.set('_v', String(Date.now()));
+
       const targetUrl =
         clientSlug === 'shaurkhan'
-          ? 'shaurkhan.html?mode=mobile' + cacheBust
-          : encodeURIComponent(clientSlug) + '/index.html?mode=mobile' + cacheBust;
+          ? 'shaurkhan.html?' + extraQs.toString()
+          : encodeURIComponent(clientSlug) + '/index.html?' + extraQs.toString();
 
       frame.onload = function () {
         document.getElementById('loader').classList.add('hidden');

@@ -167,18 +167,58 @@ function formatTimeUfa(iso) {
   return d.toISOString().slice(11, 16);
 }
 
+function parseDeepLinkPayload(rawText) {
+  const cleaned = (rawText || '').trim().replace(/^\//, '');
+  if (!cleaned) return { slug: null, variant: null, lead: null };
+  // Поддержка форматов: klever_A, klever_B_slovo, klever-V, klever
+  const parts = cleaned.split(/[_-]+/).filter(Boolean);
+  const slug = detectClientFromText(parts[0]) || detectClientFromText(cleaned);
+  let variant = null;
+  let lead = null;
+  if (parts.length >= 2 && slug) {
+    variant = parts[1].toUpperCase().slice(0, 12);
+  }
+  if (parts.length >= 3 && slug) {
+    lead = parts.slice(2).join('_').slice(0, 40);
+  }
+  return { slug, variant, lead };
+}
+
+function getUserMeta(userId) {
+  if (!userId) return {};
+  if (!SESSION_STATE.userMeta || typeof SESSION_STATE.userMeta !== 'object') {
+    SESSION_STATE.userMeta = {};
+  }
+  return SESSION_STATE.userMeta[String(userId)] || {};
+}
+
+function setUserMeta(userId, patch) {
+  if (!userId) return;
+  if (!SESSION_STATE.userMeta || typeof SESSION_STATE.userMeta !== 'object') {
+    SESSION_STATE.userMeta = {};
+  }
+  SESSION_STATE.userMeta[String(userId)] = {
+    ...(SESSION_STATE.userMeta[String(userId)] || {}),
+    ...patch
+  };
+}
+
 function buildStatsSummary(clientFilter = 'klever') {
   const today = getTodayKey();
   const allVisitors = Object.values(ANALYTICS_STATE.visitors).filter(
     v => !clientFilter || v.client === clientFilter
   );
-  const todayVisitors = allVisitors.filter(v => (v.firstSeenDay || '') === today || (v.lastSeenDay || '') === today);
-  const totalOpens = allVisitors.reduce((acc, v) => acc + (v.opens || 1), 0);
+  const openedVisitors = allVisitors.filter(v => (v.opens || 0) > 0);
+  const botStartedVisitors = allVisitors.filter(v => Array.isArray(v.events) && v.events.includes('bot_start'));
+  const todayOpened = openedVisitors.filter(
+    v => (v.firstOpenDay || v.firstSeenDay || '') === today || (v.lastOpenDay || v.lastSeenDay || '') === today
+  );
+  const totalOpens = openedVisitors.reduce((acc, v) => acc + (v.opens || 0), 0);
 
   const byVariant = {};
   const funnel = { courses: 0, subs: 0, messages: 0, actions: 0 };
 
-  for (const v of allVisitors) {
+  for (const v of openedVisitors) {
     const varKey = (v.variant || 'без метки').toUpperCase();
     byVariant[varKey] = (byVariant[varKey] || 0) + 1;
     const evs = Array.isArray(v.events) ? v.events : [];
@@ -196,8 +236,9 @@ function buildStatsSummary(clientFilter = 'klever') {
 
   return {
     client: clientFilter || 'all',
-    uniqueTotal: allVisitors.length,
-    uniqueToday: todayVisitors.length,
+    botStartedTotal: botStartedVisitors.length,
+    uniqueTotal: openedVisitors.length,
+    uniqueToday: todayOpened.length,
     totalOpens,
     byVariant,
     funnel,
@@ -216,17 +257,18 @@ function formatStatsMessage(clientFilter = 'klever') {
     .map(v => {
       const label = [v.variant ? `вар.${v.variant}` : null, v.lead || null].filter(Boolean).join(' • ') || 'прямой';
       const who = v.maxUserName ? `${v.maxUserName} (${v.device})` : v.device;
-      const clicks = Math.max(0, (v.events ? v.events.length : 1) - 1);
-      return `• ${formatTimeUfa(v.lastSeen)} — ${who} [${label}], кликов: ${clicks}`;
+      const stage = (v.opens || 0) > 0 ? `Mini App ✓ (${v.opens} откр.)` : 'только бот';
+      return `• ${formatTimeUfa(v.lastSeen)} — ${who} [${label}] • ${stage}`;
     })
     .join('\n');
 
   return (
     `📊 Статистика демо «Клевер Кидс»:\n\n` +
-    `👤 Уникальных людей всего: ${st.uniqueTotal}\n` +
-    `📅 Уникальных сегодня: ${st.uniqueToday}\n` +
-    `👁 Всего открытий: ${st.totalOpens}\n\n` +
-    `🧪 По вариантам теста:\n${varLines || '• Пока нет открытий'}\n\n` +
+    `🤖 Запустили бота: ${st.botStartedTotal}\n` +
+    `📱 Открыли Mini App (уникальные): ${st.uniqueTotal}\n` +
+    `📅 Открыли Mini App сегодня: ${st.uniqueToday}\n` +
+    `👁 Всего открытий Mini App: ${st.totalOpens}\n\n` +
+    `🧪 Открыли Mini App по вариантам:\n${varLines || '• Пока нет открытий'}\n\n` +
     `🔥 Вовлечённость (уникальные):\n` +
     `• Открыли «Занятия»: ${st.funnel.courses}\n` +
     `• Открыли «Абонементы»: ${st.funnel.subs}\n` +
@@ -333,11 +375,15 @@ const server = http.createServer((req, res) => {
       (userId && SESSION_STATE.users[userId]) ||
       SESSION_STATE.defaultClient ||
       'bashgid';
+    const meta = getUserMeta(userId);
     const clients = getAvailableClients();
     return sendJson(res, 200, {
       ok: true,
       userId: userId || null,
       client: clientSlug,
+      variant: meta.variant || null,
+      lead: meta.lead || null,
+      userName: meta.name || null,
       info: clients[clientSlug] || clients.bashgid,
       availableClients: Object.keys(clients)
     });
@@ -415,10 +461,11 @@ const server = http.createServer((req, res) => {
         const data = JSON.parse(body || '{}');
         const client = String(data.client || 'klever').toLowerCase();
         const event = String(data.event || 'open');
-        const variant = String(data.variant || '').trim().slice(0, 20);
-        const lead = String(data.lead || '').trim().slice(0, 60);
         const maxUserId = data.maxUserId ? String(data.maxUserId) : null;
-        const maxUserName = data.maxUserName ? String(data.maxUserName).trim().slice(0, 60) : null;
+        const meta = getUserMeta(maxUserId);
+        const variant = String(data.variant || meta.variant || '').trim().slice(0, 20);
+        const lead = String(data.lead || meta.lead || '').trim().slice(0, 60);
+        const maxUserName = String(data.maxUserName || meta.name || '').trim().slice(0, 60) || null;
         const rawIp = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').toString().split(',')[0].trim();
         const vid = String(data.visitorId || rawIp || 'anon').slice(0, 64);
         const device = detectDevice(data.ua || req.headers['user-agent'] || '');
@@ -428,7 +475,7 @@ const server = http.createServer((req, res) => {
         const nowIso = new Date().toISOString();
         const today = getTodayKey();
         const existing = ANALYTICS_STATE.visitors[key];
-        const isBrandNew = !existing;
+        const isFirstAppOpen = event === 'open' && (!existing || (existing.opens || 0) === 0);
 
         if (!existing) {
           ANALYTICS_STATE.visitors[key] = {
@@ -443,15 +490,23 @@ const server = http.createServer((req, res) => {
             source,
             firstSeen: nowIso,
             firstSeenDay: today,
+            firstOpenDay: event === 'open' ? today : null,
             lastSeen: nowIso,
             lastSeenDay: today,
-            opens: 1,
+            lastOpenDay: event === 'open' ? today : null,
+            opens: event === 'open' ? 1 : 0,
             events: [event]
           };
         } else {
           existing.lastSeen = nowIso;
           existing.lastSeenDay = today;
-          if (event === 'open') existing.opens = (existing.opens || 1) + 1;
+          if (event === 'open') {
+            existing.opens = (existing.opens || 0) + 1;
+            if (!existing.firstOpenDay) existing.firstOpenDay = today;
+            existing.lastOpenDay = today;
+            existing.device = device;
+            existing.source = source;
+          }
           if (variant && !existing.variant) existing.variant = variant;
           if (lead && !existing.lead) existing.lead = lead;
           if (maxUserName && !existing.maxUserName) existing.maxUserName = maxUserName;
@@ -474,8 +529,8 @@ const server = http.createServer((req, res) => {
         }
         saveAnalytics(ANALYTICS_STATE);
 
-        // Мгновенное уведомление в MAX при первом открытии новым уникальным человеком
-        if (isBrandNew && event === 'open') {
+        // Мгновенное уведомление в MAX при первом открытии Mini App новым уникальным человеком
+        if (isFirstAppOpen) {
           const st = buildStatsSummary(client);
           const metaParts = [];
           if (variant) metaParts.push(`Вариант: ${variant.toUpperCase()}`);
@@ -483,15 +538,15 @@ const server = http.createServer((req, res) => {
           const metaLine = metaParts.length ? `• ${metaParts.join(' • ')}\n` : '';
           const whoLine = maxUserName ? `• Кто: ${maxUserName}\n` : '';
           notifyAdmins(
-            `👀 Новое открытие демо «${client.toUpperCase()}»!\n` +
+            `📱 Открыли Mini App «${client.toUpperCase()}»!\n` +
               whoLine +
               metaLine +
               `• Устройство: ${device} (${source})\n` +
-              `• Уникальных сегодня: ${st.uniqueToday} (всего: ${st.uniqueTotal})`
+              `• Открыли Mini App сегодня: ${st.uniqueToday} (всего: ${st.uniqueTotal}, бота: ${st.botStartedTotal})`
           );
         }
 
-        return sendJson(res, 200, { ok: true, isNew: isBrandNew });
+        return sendJson(res, 200, { ok: true, isNew: isFirstAppOpen });
       } catch (err) {
         return sendJson(res, 400, { ok: false, error: 'Invalid JSON' });
       }
@@ -680,15 +735,20 @@ async function handleBotUpdate(update) {
     const type = update.update_type;
     let chatId = null;
     let userId = null;
+    let userName = '';
     let text = '';
 
     if (type === 'message_created' && update.message) {
       chatId = update.message.recipient && update.message.recipient.chat_id;
-      userId = update.message.sender && update.message.sender.user_id;
+      const sender = update.message.sender || {};
+      userId = sender.user_id;
+      userName = sender.name || [sender.first_name, sender.last_name].filter(Boolean).join(' ') || sender.username || '';
       text = (update.message.body && update.message.body.text) || '';
     } else if (type === 'bot_started') {
       chatId = update.chat_id;
-      userId = update.user && update.user.user_id;
+      const u = update.user || {};
+      userId = u.user_id;
+      userName = u.name || [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || '';
       text = update.payload || '';
     }
 
@@ -759,15 +819,21 @@ async function handleBotUpdate(update) {
       return;
     }
 
-    // Проверяем, переключил ли пользователь клиента командой (/bashgid, /shaurkhan) или deep-link параметром
-    const requestedSlug = detectClientFromText(text);
+    // Проверяем, переключил ли пользователь клиента командой (/klever, /klever_A) или deep-link параметром (?start=klever_A)
+    const parsed = parseDeepLinkPayload(text);
+    const requestedSlug = parsed.slug;
     if (requestedSlug && clients[requestedSlug]) {
       SESSION_STATE.defaultClient = requestedSlug;
       if (userId) {
         SESSION_STATE.users[String(userId)] = requestedSlug;
+        setUserMeta(userId, {
+          variant: parsed.variant || getUserMeta(userId).variant || null,
+          lead: parsed.lead || getUserMeta(userId).lead || null,
+          name: userName || getUserMeta(userId).name || null
+        });
       }
       saveSessions(SESSION_STATE);
-      console.log(`[Sandbox Bot] Пользователь ${userId} активировал демо: ${requestedSlug}`);
+      console.log(`[Sandbox Bot] Пользователь ${userId} (${userName}) активировал демо: ${requestedSlug} (вар: ${parsed.variant || '-'})`);
     }
 
     const activeSlug =
@@ -775,6 +841,62 @@ async function handleBotUpdate(update) {
       SESSION_STATE.defaultClient ||
       'bashgid';
     const activeClient = clients[activeSlug] || clients.bashgid;
+
+    // Фиксируем запуск бота в аналитике (если это переход по ссылке bot_started или активация klever)
+    if (userId && (type === 'bot_started' || requestedSlug === 'klever') && activeSlug === 'klever') {
+      const key = `klever:${userId}`;
+      const nowIso = new Date().toISOString();
+      const today = getTodayKey();
+      const existing = ANALYTICS_STATE.visitors[key];
+      const meta = getUserMeta(userId);
+      const isNewBotUser = !existing || !(existing.events || []).includes('bot_start');
+
+      if (!existing) {
+        ANALYTICS_STATE.visitors[key] = {
+          key,
+          visitorId: String(userId),
+          client: 'klever',
+          variant: parsed.variant || meta.variant || null,
+          lead: parsed.lead || meta.lead || null,
+          maxUserId: String(userId),
+          maxUserName: userName || meta.name || null,
+          device: 'MAX',
+          source: 'MAX Bot',
+          firstSeen: nowIso,
+          firstSeenDay: today,
+          lastSeen: nowIso,
+          lastSeenDay: today,
+          opens: 0,
+          events: ['bot_start']
+        };
+      } else {
+        existing.lastSeen = nowIso;
+        existing.lastSeenDay = today;
+        if (parsed.variant) existing.variant = parsed.variant;
+        if (parsed.lead) existing.lead = parsed.lead;
+        if (userName) existing.maxUserName = userName;
+        if (!Array.isArray(existing.events)) existing.events = [];
+        if (!existing.events.includes('bot_start')) existing.events.push('bot_start');
+      }
+      saveAnalytics(ANALYTICS_STATE);
+
+      // Не шлём уведомление самому себе, если сам админ тестирует переключение
+      const isSelfAdmin = ANALYTICS_STATE.adminTargets.includes(queryTarget);
+      if (isNewBotUser && !isSelfAdmin) {
+        const st = buildStatsSummary('klever');
+        const varTxt = parsed.variant || meta.variant;
+        const leadTxt = parsed.lead || meta.lead;
+        const metaLine = [varTxt ? `Вариант: ${varTxt}` : null, leadTxt ? `Лид: ${leadTxt}` : null]
+          .filter(Boolean)
+          .join(' • ');
+        notifyAdmins(
+          `🤖 Запустили бота «Клевер Кидс»!\n` +
+            `• Кто: ${userName || 'Пользователь MAX'} (id: ${userId})\n` +
+            (metaLine ? `• ${metaLine}\n` : '') +
+            `• Всего в боте: ${st.botStartedTotal} • Открыли Mini App: ${st.uniqueTotal}`
+        );
+      }
+    }
 
     // Отправляем чистое приветственное сообщение активного клиента (без лишних ссылок)
     await maxApiRequest('POST', `/messages?${queryTarget}`, {
